@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nawaabs The Arabian Restaurant · Kitchen Display System (KDS)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: '#D4AF37',
+            goldDark: '#B8972E',
+            amberArabian: '#F59E0B',
+            charcoal: '#140F0A',
+            deepSurface: '#080604',
+            surfaceCard: '#18120B',
+            surfaceBorder: 'rgba(212, 175, 55, 0.2)'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" />
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #080604;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .kds-card {
+      background: rgba(24, 18, 11, 0.95);
+      backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+    }
+    .veg-indicator {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #22c55e;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .veg-indicator::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .nonveg-indicator {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #ef4444;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .nonveg-indicator::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+    @keyframes kdsRedPulse {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.9); box-shadow: 0 0 25px rgba(239, 68, 68, 0.4); }
+      50% { border-color: rgba(239, 68, 68, 0.4); box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+    }
+    .urgency-red-pulse {
+      animation: kdsRedPulse 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col p-4 md:p-6 select-none">
+
+  <!-- Kitchen Display Header -->
+  <header class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-amber-500/20 mb-6">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border-2 border-amber-500/50 flex items-center justify-center text-2xl shadow-xl">
+        👨‍🍳
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-serif font-bold text-2xl text-gold tracking-wide">NAWAABS KITCHEN (KDS)</h1>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">
+            Mandi &amp; Grills Pass
+          </span>
+        </div>
+        <p class="text-xs text-amber-200/60 mt-0.5">Live Production Queue · Arundelpet, Guntur</p>
+      </div>
+    </div>
+
+    <!-- Live Counters & Legend -->
+    <div class="flex items-center gap-3 flex-wrap">
+      <div class="px-4 py-2 rounded-2xl bg-indigo-950/60 border border-indigo-500/40 flex items-center gap-2.5">
+        <span class="text-xs text-indigo-300 font-semibold">In Queue:</span>
+        <span id="counter-queue" class="text-lg font-black text-white">0</span>
+      </div>
+
+      <div class="px-4 py-2 rounded-2xl bg-amber-950/60 border border-amber-500/40 flex items-center gap-2.5">
+        <span class="text-xs text-amber-300 font-semibold">Roasting Mandi:</span>
+        <span id="counter-preparing" class="text-lg font-black text-white">0</span>
+      </div>
+
+      <div class="px-4 py-2 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 flex items-center gap-2.5">
+        <span class="text-xs text-emerald-300 font-semibold">Platters Ready:</span>
+        <span id="counter-ready" class="text-lg font-black text-white">0</span>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-2 text-[11px] font-semibold px-3 py-2 rounded-2xl bg-black/40 border border-white/10">
+        <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> &lt;8m</span>
+        <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span> 8–15m</span>
+        <span class="flex items-center gap-1 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-400"></span> &gt;15m (Urgent)</span>
+      </div>
+
+      <a href="index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-white font-medium transition">
+        Exit KDS
+      </a>
+    </div>
+  </header>
+
+  <!-- KDS Filter Tabs -->
+  <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-2 text-xs font-bold">
+      <button onclick="setKDSFilter('active')" id="filter-btn-active" class="px-4 py-2 rounded-xl bg-amber-500 text-charcoal shadow-lg">
+        Active Tickets (Queue &amp; Cooking)
+      </button>
+      <button onclick="setKDSFilter('ready')" id="filter-btn-ready" class="px-4 py-2 rounded-xl bg-surfaceCard text-gray-300 border border-surfaceBorder hover:text-white">
+        Platters Ready for Pickup
+      </button>
+      <button onclick="setKDSFilter('all')" id="filter-btn-all" class="px-4 py-2 rounded-xl bg-surfaceCard text-gray-300 border border-surfaceBorder hover:text-white">
+        All Tickets
+      </button>
+    </div>
+
+    <div class="text-xs text-gray-400">
+      Priority: <span class="text-amber-400 font-semibold">Longest Wait Time First</span>
+    </div>
+  </div>
+
+  <!-- Tickets Display Grid -->
+  <main class="flex-1">
+    <div id="kds-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+  </main>
+
+  <!-- Shared Scripts -->
+  <script src="shared.js"></script>
+
+  <script>
+    let kdsFilter = 'active';
+
+    function setKDSFilter(filter) {
+      kdsFilter = filter;
+      ['active', 'ready', 'all'].forEach(f => {
+        const btn = document.getElementById(`filter-btn-${f}`);
+        if (f === filter) {
+          btn.className = 'px-4 py-2 rounded-xl bg-amber-500 text-charcoal shadow-lg font-bold text-xs';
+        } else {
+          btn.className = 'px-4 py-2 rounded-xl bg-surfaceCard text-gray-300 border border-surfaceBorder hover:text-white font-bold text-xs';
+        }
+      });
+      renderKDS();
+    }
+
+    function updateCounters() {
+      const orders = GunturDB.state.orders;
+      const inQueue = orders.filter(o => o.status === 'ACCEPTED').length;
+      const preparing = orders.filter(o => o.status === 'PREPARING').length;
+      const ready = orders.filter(o => o.status === 'READY').length;
+
+      document.getElementById('counter-queue').textContent = inQueue;
+      document.getElementById('counter-preparing').textContent = preparing;
+      document.getElementById('counter-ready').textContent = ready;
+    }
+
+    function renderKDS() {
+      updateCounters();
+      const container = document.getElementById('kds-grid-container');
+      const allOrders = GunturDB.state.orders;
+
+      let tickets = allOrders.filter(o => ['ACCEPTED', 'PREPARING', 'READY'].includes(o.status));
+
+      if (kdsFilter === 'active') {
+        tickets = tickets.filter(o => ['ACCEPTED', 'PREPARING'].includes(o.status));
+      } else if (kdsFilter === 'ready') {
+        tickets = tickets.filter(o => o.status === 'READY');
+      }
+
+      tickets.sort((a, b) => a.createdAt - b.createdAt);
+
+      if (!tickets.length) {
+        container.innerHTML = `
+          <div class="col-span-full py-20 text-center kds-card rounded-3xl p-8 border border-white/5 space-y-3">
+            <span class="text-5xl">👨‍🍳</span>
+            <h3 class="font-serif font-bold text-xl text-white">All Mandi Orders Clear!</h3>
+            <p class="text-sm text-gray-400">Great work Chef! Waiting for new Mandi &amp; Shawarma orders from Reception.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = tickets.map(order => {
+        const urgency = GunturUtils.getUrgencyColor(order.createdAt);
+        const timer = GunturUtils.getElapsedMMSS(order.createdAt);
+        const isAccepted = order.status === 'ACCEPTED';
+        const isPreparing = order.status === 'PREPARING';
+        const isReady = order.status === 'READY';
+        const isRed = urgency.status === 'red';
+
+        return `
+          <div class="kds-card rounded-3xl p-5 border-2 ${urgency.border} ${isRed ? 'urgency-red-pulse' : ''} flex flex-col justify-between shadow-2xl relative">
+            <div>
+              <div class="flex items-start justify-between border-b border-white/10 pb-3 mb-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-2xl font-black text-amber-400 tracking-tight">Table ${order.tableId}</span>
+                  </div>
+                  <span class="text-xs font-mono text-gray-400 font-semibold">#${order.id}</span>
+                </div>
+
+                <div class="flex flex-col items-end">
+                  <div class="px-3 py-1 rounded-full font-mono text-xs font-black border flex items-center gap-1.5 ${urgency.badge}">
+                    <span class="text-sm">⏱</span>
+                    <span class="ticking-timer" data-ts="${order.createdAt}">${timer}</span>
+                  </div>
+                  <span class="text-[10px] text-gray-400 mt-1 font-semibold">${GunturUtils.formatTime(order.createdAt)}</span>
+                </div>
+              </div>
+
+              <div class="mb-3 flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  isAccepted ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40' :
+                  isPreparing ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
+                  'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                }">
+                  ● ${isAccepted ? 'Waiting to Start' : isPreparing ? 'Roasting / Prepping' : 'Platter Ready on Pass'}
+                </span>
+                ${order.rounds && order.rounds > 1 ? `
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/25 text-amber-300 border border-amber-400 animate-pulse">
+                    ⚡ Round ${order.rounds} (Add-on Order)
+                  </span>
+                ` : ''}
+              </div>
+
+              <div class="space-y-2.5 my-2">
+                ${order.items.map(it => `
+                  <div class="flex items-center justify-between p-2 rounded-xl bg-black/40 border border-white/5">
+                    <div class="flex items-center gap-2.5">
+                      <span class="${it.isVeg ? 'veg-indicator' : 'nonveg-indicator'}"></span>
+                      <div>
+                        <span class="font-bold text-sm text-white">${it.name}</span>
+                        ${it.addedAtRound && it.addedAtRound > 1 ? `
+                          <span class="block text-[10px] text-amber-400 font-semibold">Added in Round ${it.addedAtRound}</span>
+                        ` : ''}
+                      </div>
+                    </div>
+                    <span class="text-base font-black text-amber-400 bg-amber-500/15 px-2.5 py-0.5 rounded-lg border border-amber-500/30">
+                      ×${it.qty}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${order.notes ? `
+                <div class="mt-3 p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-xs">
+                  <span class="font-bold">⚠️ Guest Instruction:</span> "${order.notes}"
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-4 border-t border-white/10 mt-4">
+              ${
+                isAccepted 
+                  ? `
+                    <button onclick="startPreparation('${order.id}')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-charcoal font-black text-sm tracking-wide shadow-xl active:scale-95 transition flex items-center justify-center gap-2">
+                      <span>🔥</span>
+                      <span>Start Mandi Preparation</span>
+                    </button>
+                  `
+                  : isPreparing
+                    ? `
+                      <button onclick="markReady('${order.id}')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-black text-sm tracking-wide shadow-xl active:scale-95 transition flex items-center justify-center gap-2">
+                        <span>✅</span>
+                        <span>Mark Ready (Pass to Waiter)</span>
+                      </button>
+                    `
+                    : `
+                      <div class="py-2.5 text-center rounded-2xl bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+                        Platter on Counter · Waiter Delivering
+                      </div>
+                    `
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startPreparation(orderId) {
+      GunturDB.updateOrderStatus(orderId, 'PREPARING');
+      GunturUtils.toast(`Started cooking Order #${orderId}!`, 'info');
+      renderKDS();
+    }
+
+    function markReady(orderId) {
+      GunturDB.updateOrderStatus(orderId, 'READY');
+      GunturUtils.toast(`Mandi Order #${orderId} marked READY! Reception & Customer alerted.`, 'success');
+      renderKDS();
+    }
+
+    setInterval(() => {
+      document.querySelectorAll('.ticking-timer').forEach(el => {
+        const ts = Number(el.getAttribute('data-ts'));
+        if (ts) {
+          el.textContent = GunturUtils.getElapsedMMSS(ts);
+        }
+      });
+    }, 1000);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKDS();
+
+      GunturDB.subscribe((state, meta) => {
+        renderKDS();
+        if (meta && meta.type === 'ORDER_STATUS_CHANGED' && meta.newStatus === 'ACCEPTED') {
+          GunturUtils.toast(`🔔 New Ticket Received from Reception for Table ${meta.orderId}!`, 'info', 4000);
+          GunturSound.chimeKitchen();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

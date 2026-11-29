@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <title>Nawaabs The Arabian Restaurant · Table Dining</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: '#D4AF37',
+            goldDark: '#B8972E',
+            amberArabian: '#F59E0B',
+            charcoal: '#140F0A',
+            deepSurface: '#0B0805',
+            surfaceCard: '#1A130C',
+            surfaceBorder: 'rgba(212, 175, 55, 0.2)'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" />
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #0B0805;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      padding-bottom: 90px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .glass-card {
+      background: rgba(26, 19, 12, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    .glass-gold {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(212, 175, 55, 0.05));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #F59E0B, #D4AF37);
+      color: #0B0805;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+    .veg-indicator {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #22c55e;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .veg-indicator::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .nonveg-indicator {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #ef4444;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nonveg-indicator::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+    @keyframes subtlePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.92; }
+    }
+    .call-staff-pulse {
+      animation: subtlePulse 2.5s infinite ease-in-out;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="selection:bg-amber-500 selection:text-black">
+
+  <!-- Header Section -->
+  <header class="sticky top-0 z-40 bg-[#0B0805]/95 backdrop-blur-md border-b border-amber-500/20 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-xl shadow-lg">
+          🕌
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-lg text-gold leading-none tracking-wide">NAWAABS</h1>
+          <p class="text-[10px] text-amber-200/70 mt-0.5">The Arabian Restaurant · Arundelpet</p>
+        </div>
+      </div>
+      <!-- Locked Table Badge -->
+      <div id="table-badge-container" class="flex flex-col items-end">
+        <div class="flex items-center gap-1.5 px-3 py-1 bg-amber-500/15 border border-amber-500/40 rounded-full text-xs font-bold text-amber-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="header-table-id">Table T07</span>
+        </div>
+        <span id="header-session-id" class="text-[9px] text-gray-400 font-mono mt-0.5">T07-SESSION-...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="max-w-md mx-auto px-4 py-4 space-y-5">
+
+    <!-- Active Service Request Notice (If any) -->
+    <div id="active-service-alert" class="hidden"></div>
+
+    <!-- Active Ready Order Celebration Banner -->
+    <div id="celebration-banner" class="hidden">
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-900/90 via-emerald-800/90 to-teal-900/90 border-2 border-emerald-400 shadow-2xl flex items-center gap-4 animate-bounce">
+        <div class="text-3xl">🎉</div>
+        <div>
+          <h3 class="font-bold text-emerald-100 text-sm">Your Mandi is Ready!</h3>
+          <p class="text-xs text-emerald-200 mt-0.5">Our steward is serving your fragrant Arabian Mandi platter to your table right now. Sahtain!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Bill Banner (Shows cumulative bill status when dining) -->
+    <div id="active-bill-banner" class="hidden">
+      <div class="p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 flex items-center justify-between text-xs">
+        <div>
+          <span class="text-amber-300 font-semibold flex items-center gap-1.5">
+            <span>🧾</span> Active Table Bill (Running Total):
+          </span>
+          <p id="active-bill-amount" class="text-base font-black text-white mt-0.5">₹0</p>
+        </div>
+        <div class="text-right space-y-1">
+          <button onclick="switchTab('orders')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]">
+            View Bill &amp; Status
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: HOME / OVERVIEW -->
+    <section id="view-home" class="space-y-4">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl p-6 glass-card border border-amber-500/30 shadow-2xl">
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
+        <div class="relative z-10">
+          <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-semibold tracking-wider uppercase mb-2">
+            Authentic Arabian Dining
+          </div>
+          <h2 class="font-serif text-2xl font-bold text-white leading-tight">
+            Royal Mandi &amp; Charcoal Grills
+          </h2>
+          <p class="text-xs text-amber-100/80 mt-1.5 leading-relaxed">
+            Welcome to Nawaabs. Enjoy fragrant basmati Mandi, Chicken Al Faham, Shawarma &amp; Kunafa freshly cooked for your table.
+          </p>
+          <div class="mt-4 flex gap-2">
+            <button onclick="switchTab('menu')" class="btn-gold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shadow-lg">
+              <span>View Mandi Menu</span>
+              <span>→</span>
+            </button>
+            <button onclick="openCallStaffModal()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">
+              🔔 Call Waiter
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Category Shortcuts -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs px-1">
+          <span class="font-bold text-gray-200">Arabian Specialties</span>
+          <button onclick="switchTab('menu')" class="text-amber-400 font-medium">View All →</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="filterAndShowMenu('Mandi Specials')" class="p-3 rounded-2xl glass-card flex flex-col items-center justify-center gap-1 text-center hover:border-amber-500/50 transition">
+            <span class="text-2xl">🍗</span>
+            <span class="text-[11px] font-semibold text-gray-200">Mandi</span>
+          </button>
+          <button onclick="filterAndShowMenu('Shawarma')" class="p-3 rounded-2xl glass-card flex flex-col items-center justify-center gap-1 text-center hover:border-amber-500/50 transition">
+            <span class="text-2xl">🌯</span>
+            <span class="text-[11px] font-semibold text-gray-200">Shawarma</span>
+          </button>
+          <button onclick="filterAndShowMenu('Broasted & Fried')" class="p-3 rounded-2xl glass-card flex flex-col items-center justify-center gap-1 text-center hover:border-amber-500/50 transition">
+            <span class="text-2xl">🍗</span>
+            <span class="text-[11px] font-semibold text-gray-200">Broasted</span>
+          </button>
+          <button onclick="filterAndShowMenu('Biryani')" class="p-3 rounded-2xl glass-card flex flex-col items-center justify-center gap-1 text-center hover:border-amber-500/50 transition">
+            <span class="text-2xl">🍚</span>
+            <span class="text-[11px] font-semibold text-gray-200">Biryani</span>
+          </button>
+          <button onclick="filterAndShowMenu('Desserts')" class="p-3 rounded-2xl glass-card flex flex-col items-center justify-center gap-1 text-center hover:border-amber-500/50 transition">
+            <span class="text-2xl">🍯</span>
+            <span class="text-[11px] font-semibold text-gray-200">Kunafa</span>
+          </button>
+          <button onclick="filterAndShowMenu('Beverages')" class="p-3 rounded-2xl glass-card flex flex-col items-center justify-center gap-1 text-center hover:border-amber-500/50 transition border-sky-500/30">
+            <span class="text-2xl">🍹</span>
+            <span class="text-[11px] font-semibold text-sky-300">Drinks &amp; Water</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chef's Highlights -->
+      <div class="space-y-3">
+        <h3 class="font-serif font-bold text-base text-gold px-1">Nawaabs Bestsellers (Customer Favorites)</h3>
+        <div id="home-recommendations" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: MENU -->
+    <section id="view-menu" class="hidden space-y-4">
+      <div class="space-y-2.5 sticky top-[68px] z-30 bg-[#0B0805] pt-1 pb-2">
+        <div class="relative">
+          <input 
+            type="text" 
+            id="menu-search-input" 
+            placeholder="Search Mandi, Shawarma, Drinks, Water Bottle..." 
+            oninput="handleSearch(this.value)"
+            class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-surfaceCard/90 border border-amber-500/30 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-amber-500 transition"
+          />
+          <span class="absolute left-3 top-3 text-gray-400 text-xs">🔍</span>
+        </div>
+
+        <!-- Filter Category Tabs -->
+        <div id="category-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar py-1 text-xs"></div>
+
+        <!-- Veg / Non-Veg Quick Toggle -->
+        <div class="flex items-center gap-2 px-1">
+          <button onclick="setDietFilter('all')" id="diet-all-btn" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-charcoal">All</button>
+          <button onclick="setDietFilter('veg')" id="diet-veg-btn" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-surfaceCard text-gray-300 border border-surfaceBorder flex items-center gap-1">
+            <span class="veg-indicator"></span> Pure Veg
+          </button>
+          <button onclick="setDietFilter('nonveg')" id="diet-nonveg-btn" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-surfaceCard text-gray-300 border border-surfaceBorder flex items-center gap-1">
+            <span class="nonveg-indicator"></span> Non-Veg
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu Items Grid -->
+      <div id="menu-items-container" class="space-y-3"></div>
+    </section>
+
+    <!-- VIEW: CART (Supports Cumulative Billing Notice) -->
+    <section id="view-cart" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-gold">Your Table Order</h2>
+          <p id="cart-mode-desc" class="text-[11px] text-gray-400">Items ready to send to kitchen</p>
+        </div>
+        <button onclick="clearCart()" class="text-xs text-rose-400 hover:text-rose-300">Clear Cart</button>
+      </div>
+      <div id="cart-content-container" class="space-y-4"></div>
+    </section>
+
+    <!-- VIEW: ORDERS (LIVE ORDER TRACKER & GENERATE BILL) -->
+    <section id="view-orders" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-gold">Live Order &amp; Billing Tracker</h2>
+          <p class="text-xs text-gray-400">Direct kitchen &amp; cumulative bill status</p>
+        </div>
+        <button onclick="renderOrdersView()" class="px-3 py-1.5 rounded-lg bg-surfaceCard border border-amber-500/30 text-xs text-amber-300 flex items-center gap-1">
+          <span>🔄</span> Refresh
+        </button>
+      </div>
+      <div id="orders-list-container" class="space-y-4"></div>
+    </section>
+
+    <!-- VIEW: FUN (WI-FI & GAMES) -->
+    <section id="view-fun" class="hidden space-y-4">
+      <div class="p-5 rounded-3xl glass-gold border border-amber-500/40 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">📶</span>
+            <div>
+              <h3 class="font-serif font-bold text-base text-gold">Nawaabs Guest Wi-Fi</h3>
+              <p class="text-[11px] text-amber-100/70">Ultra-fast fiber guest connection</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30">Active</span>
+        </div>
+
+        <div class="bg-black/40 p-3 rounded-2xl space-y-2 border border-white/5">
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-gray-400">Network Name:</span>
+            <span id="wifi-ssid-display" class="font-semibold text-white">Nawaabs_Arabian_Guest_5G</span>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-gray-400">Password:</span>
+            <div class="flex items-center gap-2">
+              <span id="wifi-password-display" class="font-mono text-amber-400 font-bold">••••••••••••</span>
+              <button onclick="toggleWifiPassword()" class="text-xs text-gray-400 hover:text-white" title="Toggle visibility">👁️</button>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="copyWifiPassword()" class="w-full py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <span>📋</span> Copy Wi-Fi Password
+        </button>
+      </div>
+
+      <!-- Games Lock Warning -->
+      <div id="games-lock-banner" class="hidden p-3 rounded-2xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-xs flex items-center gap-2">
+        <span>🔒</span>
+        <span>Table games unlock after placing an order. Place an order to challenge the Chef Bot!</span>
+      </div>
+
+      <!-- Games Section -->
+      <div id="games-section" class="space-y-4">
+        <div class="grid grid-cols-4 gap-1.5 text-xs">
+          <button onclick="switchGame('ttt')" id="game-tab-ttt" class="p-2 rounded-xl bg-amber-500 text-charcoal font-bold text-center">Tic-Tac-Toe</button>
+          <button onclick="switchGame('memory')" id="game-tab-memory" class="p-2 rounded-xl bg-surfaceCard text-gray-300 border border-surfaceBorder text-center">Memory</button>
+          <button onclick="switchGame('rps')" id="game-tab-rps" class="p-2 rounded-xl bg-surfaceCard text-gray-300 border border-surfaceBorder text-center">RPS Bot</button>
+          <button onclick="switchGame('trivia')" id="game-tab-trivia" class="p-2 rounded-xl bg-surfaceCard text-gray-300 border border-surfaceBorder text-center">Arabian Quiz</button>
+        </div>
+
+        <!-- 1. TIC TAC TOE -->
+        <div id="game-ttt-container" class="glass-card p-4 rounded-3xl space-y-3 border border-amber-500/30">
+          <div class="flex items-center justify-between">
+            <h4 class="font-serif font-bold text-sm text-gold">🎮 Tic-Tac-Toe (Vs Mandi Chef)</h4>
+            <span id="ttt-status-msg" class="text-xs font-semibold text-gray-300">Your Turn (X)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 max-w-[240px] mx-auto py-2">
+            <button onclick="playTTT(0)" id="ttt-c0" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+            <button onclick="playTTT(1)" id="ttt-c1" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+            <button onclick="playTTT(2)" id="ttt-c2" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+            <button onclick="playTTT(3)" id="ttt-c3" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+            <button onclick="playTTT(4)" id="ttt-c4" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+            <button onclick="playTTT(5)" id="ttt-c5" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+            <button onclick="playTTT(6)" id="ttt-c6" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+            <button onclick="playTTT(7)" id="ttt-c7" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+            <button onclick="playTTT(8)" id="ttt-c8" class="w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition"></button>
+          </div>
+          <button onclick="resetTTT()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-white">Restart Game</button>
+        </div>
+
+        <!-- 2. MEMORY MATCH -->
+        <div id="game-memory-container" class="hidden glass-card p-4 rounded-3xl space-y-3 border border-amber-500/30">
+          <div class="flex items-center justify-between text-xs">
+            <h4 class="font-serif font-bold text-sm text-gold">🧠 Arabian Food Match</h4>
+            <div class="flex gap-3 text-gray-300">
+              <span>Moves: <b id="mem-moves" class="text-amber-400">0</b></span>
+              <span>Matched: <b id="mem-matches" class="text-emerald-400">0/6</b></span>
+            </div>
+          </div>
+          <div id="memory-grid" class="grid grid-cols-4 gap-2 max-w-[280px] mx-auto py-2"></div>
+          <button onclick="initMemoryGame()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-white">Reset Cards</button>
+        </div>
+
+        <!-- 3. ROCK PAPER SCISSORS -->
+        <div id="game-rps-container" class="hidden glass-card p-4 rounded-3xl space-y-3 border border-amber-500/30 text-center">
+          <h4 class="font-serif font-bold text-sm text-gold">✊ Rock Paper Scissors</h4>
+          <p class="text-xs text-gray-400">Challenge the Usthad Mandi Chef while waiting for your hot food!</p>
+          <div class="flex justify-around items-center py-4 bg-black/40 rounded-2xl">
+            <div>
+              <p class="text-[11px] text-gray-400 mb-1">You</p>
+              <div id="rps-user-choice" class="text-4xl">❔</div>
+            </div>
+            <div class="text-xl font-bold text-amber-400">VS</div>
+            <div>
+              <p class="text-[11px] text-gray-400 mb-1">Usthad Chef</p>
+              <div id="rps-bot-choice" class="text-4xl">👨‍🍳</div>
+            </div>
+          </div>
+          <p id="rps-result-text" class="text-sm font-bold text-white min-h-[24px]">Make your choice below:</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="playRPS('rock')" class="py-3 rounded-2xl bg-surfaceCard hover:bg-amber-500/20 border border-amber-500/30 text-2xl">✊<br><span class="text-[10px] font-sans">Rock</span></button>
+            <button onclick="playRPS('paper')" class="py-3 rounded-2xl bg-surfaceCard hover:bg-amber-500/20 border border-amber-500/30 text-2xl">✋<br><span class="text-[10px] font-sans">Paper</span></button>
+            <button onclick="playRPS('scissors')" class="py-3 rounded-2xl bg-surfaceCard hover:bg-amber-500/20 border border-amber-500/30 text-2xl">✌️<br><span class="text-[10px] font-sans">Scissors</span></button>
+          </div>
+        </div>
+
+        <!-- 4. ARABIAN FOOD TRIVIA -->
+        <div id="game-trivia-container" class="hidden glass-card p-4 rounded-3xl space-y-3 border border-amber-500/30">
+          <div class="flex items-center justify-between text-xs">
+            <h4 class="font-serif font-bold text-sm text-gold">🕌 Arabian Culinary Trivia</h4>
+            <span class="text-gray-300">Score: <b id="trivia-score" class="text-amber-400">0/5</b></span>
+          </div>
+          <div id="trivia-card" class="bg-black/40 p-4 rounded-2xl space-y-3 border border-white/5"></div>
+          <button onclick="nextTriviaQuestion()" id="trivia-next-btn" class="w-full py-2 rounded-xl btn-gold text-xs font-semibold hidden">Next Question →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Persistent Floating Call Waiter Button -->
+  <div class="fixed right-4 bottom-24 z-40">
+    <button 
+      onclick="openCallStaffModal()" 
+      class="call-staff-pulse flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-black font-black text-xs shadow-2xl hover:brightness-110 active:scale-95 transition"
+    >
+      <span class="text-base">🔔</span>
+      <span>Call Waiter</span>
+    </button>
+  </div>
+
+  <!-- Bottom Navigation Bar (5 Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0B0805]/95 backdrop-blur-lg border-t border-amber-500/20 px-3 py-2">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
+      <button onclick="switchTab('home')" id="nav-btn-home" class="flex flex-col items-center justify-center py-1 text-amber-400 transition">
+        <span class="text-base">🏠</span>
+        <span class="text-[9px] font-medium mt-0.5">Home</span>
+      </button>
+      <button onclick="switchTab('menu')" id="nav-btn-menu" class="flex flex-col items-center justify-center py-1 text-gray-400 hover:text-amber-400 transition">
+        <span class="text-base">🍽️</span>
+        <span class="text-[9px] font-medium mt-0.5">Menu</span>
+      </button>
+      <button onclick="switchTab('cart')" id="nav-btn-cart" class="relative flex flex-col items-center justify-center py-1 text-gray-400 hover:text-amber-400 transition">
+        <span class="text-base">🛒</span>
+        <span class="text-[9px] font-medium mt-0.5">Cart</span>
+        <span id="cart-nav-badge" class="hidden absolute top-0 right-3 w-3.5 h-3.5 bg-rose-500 text-white rounded-full text-[8px] font-bold flex items-center justify-center">0</span>
+      </button>
+      <button onclick="switchTab('orders')" id="nav-btn-orders" class="relative flex flex-col items-center justify-center py-1 text-gray-400 hover:text-amber-400 transition">
+        <span class="text-base">📋</span>
+        <span class="text-[9px] font-medium mt-0.5">Orders</span>
+        <span id="orders-nav-dot" class="hidden absolute top-0.5 right-3 w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span>
+      </button>
+      <button onclick="switchTab('fun')" id="nav-btn-fun" class="flex flex-col items-center justify-center py-1 text-gray-400 hover:text-amber-400 transition">
+        <span class="text-base">🎮</span>
+        <span class="text-[9px] font-medium mt-0.5">Fun</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Call Staff Tailored for Mandi Dining (Includes Request Bill) -->
+  <div id="call-staff-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-card border border-amber-500/40 p-5 space-y-4 animate-in fade-in slide-in-from-bottom duration-200">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔔</span>
+          <h3 class="font-serif font-bold text-base text-gold">Call Waiter Service</h3>
+        </div>
+        <button onclick="closeCallStaffModal()" class="text-gray-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-gray-300">Tap your requirement for instant dispatch to reception:</p>
+      
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button onclick="submitServiceCall('Extra Mayonnaise', '🥣')" class="p-3 rounded-2xl bg-surfaceCard hover:border-amber-500/50 border border-white/5 flex items-center gap-2.5 transition">
+          <span class="text-xl">🥣</span>
+          <span class="font-medium text-left">Extra Mayo / Toum</span>
+        </button>
+        <button onclick="submitServiceCall('Mandi Soup Refill', '🍲')" class="p-3 rounded-2xl bg-surfaceCard hover:border-amber-500/50 border border-white/5 flex items-center gap-2.5 transition">
+          <span class="text-xl">🍲</span>
+          <span class="font-medium text-left">Mandi Soup Refill</span>
+        </button>
+        <button onclick="submitServiceCall('Extra Plates / Cutlery', '🍽️')" class="p-3 rounded-2xl bg-surfaceCard hover:border-amber-500/50 border border-white/5 flex items-center gap-2.5 transition">
+          <span class="text-xl">🍽️</span>
+          <span class="font-medium text-left">Extra Plates</span>
+        </button>
+        <button onclick="submitServiceCall('Need Water Bottles', '💧')" class="p-3 rounded-2xl bg-surfaceCard hover:border-amber-500/50 border border-white/5 flex items-center gap-2.5 transition">
+          <span class="text-xl">💧</span>
+          <span class="font-medium text-left">Water Bottle</span>
+        </button>
+        <button onclick="triggerBillGeneration()" class="p-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 flex items-center gap-2.5 transition col-span-2">
+          <span class="text-2xl">💳</span>
+          <div class="text-left">
+            <span class="font-bold text-xs block text-white">Generate &amp; Request Bill</span>
+            <span class="text-[10px] text-amber-200/80">Signals Reception to print and bring POS</span>
+          </div>
+        </button>
+        <button onclick="submitServiceCall('Need Waiter Assistance', '🧑‍🍳')" class="p-3 rounded-2xl bg-surfaceCard hover:border-amber-500/50 border border-white/5 flex items-center gap-2.5 transition col-span-2">
+          <span class="text-xl">🧑‍🍳</span>
+          <span class="font-medium text-left">Call Waiter to Table</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manual Table Selector -->
+  <div id="table-select-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-card border border-amber-500/40 p-5 space-y-4 text-center">
+      <div class="text-3xl">🕌</div>
+      <h3 class="font-serif font-bold text-xl text-gold">Nawaabs The Arabian Restaurant</h3>
+      <p class="text-xs text-gray-300">
+        Please tap your dining table number to browse Mandi &amp; order:
+      </p>
+      <div class="grid grid-cols-5 gap-2 py-2 max-h-56 overflow-y-auto no-scrollbar">
+        <script>
+          for (let i = 1; i <= 20; i++) {
+            const tid = 'T' + String(i).padStart(2, '0');
+            document.write(`
+              <button onclick="lockTableManual('${tid}')" class="py-2.5 rounded-xl bg-surfaceCard hover:bg-amber-500 hover:text-black border border-amber-500/30 text-xs font-bold transition">
+                ${tid}
+              </button>
+            `);
+          }
+        </script>
+      </div>
+      <p class="text-[11px] text-gray-400">Scanning table QR code automatically locks this table.</p>
+    </div>
+  </div>
+
+  <!-- Shared Scripts -->
+  <script src="shared.js"></script>
+
+  <!-- Customer App Logic -->
+  <script>
+    let currentTableId = 'T07';
+    let sessionToken = '';
+    let currentTab = 'home';
+    let currentCategory = 'All';
+    let currentDietFilter = 'all';
+    let searchQuery = '';
+    let cart = {};
+    let showWifiPw = false;
+
+    function initTableIdentification() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hash = window.location.hash;
+
+      let detectedTable = urlParams.get('table') || urlParams.get('t');
+
+      if (!detectedTable && hash) {
+        const match = hash.match(/table=?(T\d+|\d+)/i) || hash.match(/#(T\d+)/i);
+        if (match) detectedTable = match[1];
+      }
+
+      const pathMatch = window.location.pathname.match(/\/table\/(T\d+|\d+)/i);
+      if (pathMatch) detectedTable = pathMatch[1];
+
+      if (detectedTable) {
+        if (!detectedTable.toUpperCase().startsWith('T')) {
+          detectedTable = 'T' + String(detectedTable).padStart(2, '0');
+        }
+        currentTableId = detectedTable.toUpperCase();
+      } else {
+        const saved = sessionStorage.getItem('NAWAABS_CURRENT_TABLE_ID');
+        if (saved) {
+          currentTableId = saved;
+        } else {
+          document.getElementById('table-select-modal').classList.remove('hidden');
+        }
+      }
+
+      sessionStorage.setItem('NAWAABS_CURRENT_TABLE_ID', currentTableId);
+      sessionToken = GunturDB.getOrCreateTableSession(currentTableId);
+
+      document.getElementById('header-table-id').textContent = `Table ${currentTableId}`;
+      document.getElementById('header-session-id').textContent = sessionToken;
+
+      const savedCart = localStorage.getItem(`NAWAABS_CART_${currentTableId}`);
+      if (savedCart) {
+        try { cart = JSON.parse(savedCart); } catch (e) { cart = {}; }
+      }
+    }
+
+    function lockTableManual(tid) {
+      currentTableId = tid;
+      sessionStorage.setItem('NAWAABS_CURRENT_TABLE_ID', tid);
+      sessionToken = GunturDB.getOrCreateTableSession(tid);
+      document.getElementById('header-table-id').textContent = `Table ${currentTableId}`;
+      document.getElementById('header-session-id').textContent = sessionToken;
+      document.getElementById('table-select-modal').classList.add('hidden');
+      updateAllViews();
+      GunturUtils.toast(`Locked to Nawaabs Table ${tid}!`);
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['home', 'menu', 'cart', 'orders', 'fun'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`nav-btn-${t}`);
+        if (view && btn) {
+          if (t === tabName) {
+            view.classList.remove('hidden');
+            btn.classList.add('text-amber-400');
+            btn.classList.remove('text-gray-400');
+          } else {
+            view.classList.add('hidden');
+            btn.classList.remove('text-amber-400');
+            btn.classList.add('text-gray-400');
+          }
+        }
+      });
+
+      if (tabName === 'menu') renderMenuItems();
+      if (tabName === 'cart') renderCartView();
+      if (tabName === 'orders') renderOrdersView();
+      if (tabName === 'fun') checkGamesAccess();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterAndShowMenu(cat) {
+      currentCategory = cat;
+      switchTab('menu');
+      renderCategories();
+      renderMenuItems();
+    }
+
+    function renderCategories() {
+      const categories = ['All', 'Mandi Specials', 'Broasted & Fried', 'Starters', 'Shawarma', 'Tandoori & Grills', 'Biryani', 'Desserts', 'Beverages'];
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = categories.map(cat => {
+        const isActive = currentCategory === cat;
+        const label = cat === 'Beverages' ? '🍹 Drinks & Water' : cat;
+        return `
+          <button 
+            onclick="setCategory('${cat}')" 
+            class="px-3 py-1.5 rounded-full font-medium whitespace-nowrap transition ${
+              isActive 
+                ? 'bg-amber-500 text-black font-black shadow-md' 
+                : 'bg-surfaceCard text-gray-300 border border-surfaceBorder hover:text-white'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      renderCategories();
+      renderMenuItems();
+    }
+
+    function setDietFilter(filter) {
+      currentDietFilter = filter;
+      ['all', 'veg', 'nonveg'].forEach(f => {
+        const btn = document.getElementById(`diet-${f}-btn`);
+        if (f === filter) {
+          btn.className = 'px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-charcoal';
+        } else {
+          btn.className = 'px-3 py-1 rounded-full text-[11px] font-semibold bg-surfaceCard text-gray-300 border border-surfaceBorder';
+        }
+      });
+      renderMenuItems();
+    }
+
+    function handleSearch(q) {
+      searchQuery = q.trim().toLowerCase();
+      renderMenuItems();
+    }
+
+    function renderMenuItems() {
+      const container = document.getElementById('menu-items-container');
+      const menu = GunturDB.state.menu;
+
+      const filtered = menu.filter(item => {
+        if (currentCategory !== 'All' && item.category !== currentCategory) return false;
+        if (currentDietFilter === 'veg' && !item.isVeg) return false;
+        if (currentDietFilter === 'nonveg' && item.isVeg) return false;
+        if (searchQuery) {
+          const matchName = item.name.toLowerCase().includes(searchQuery);
+          const matchDesc = item.desc.toLowerCase().includes(searchQuery);
+          const matchCat = item.category.toLowerCase().includes(searchQuery);
+          if (!matchName && !matchDesc && !matchCat) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="text-center py-10 glass-card rounded-2xl p-6 text-gray-400 space-y-2">
+            <span class="text-3xl">🕌</span>
+            <p class="text-sm font-semibold">No Arabian dishes found matching your selection.</p>
+            <p class="text-xs">Try selecting 'All' or clearing the search query.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        const spiceIcons = '🌶️'.repeat(item.spice || 1);
+        const isAvailable = item.available !== false;
+
+        return `
+          <div class="p-3.5 rounded-2xl glass-card border border-amber-500/20 flex gap-3 relative transition hover:border-amber-500/40">
+            <!-- Dish Image -->
+            <div class="w-24 h-24 rounded-xl overflow-hidden bg-black/40 flex-shrink-0 relative">
+              <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80'" />
+              <div class="absolute top-1 left-1 bg-black/60 backdrop-blur-sm p-1 rounded-md">
+                <span class="${item.isVeg ? 'veg-indicator' : 'nonveg-indicator'}"></span>
+              </div>
+            </div>
+
+            <!-- Details -->
+            <div class="flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <h4 class="font-serif font-bold text-sm text-white leading-snug">${item.name}</h4>
+                  <span class="text-amber-400 font-bold text-sm whitespace-nowrap">${GunturUtils.formatCurrency(item.price)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 my-1">
+                  <span class="text-[10px] text-amber-400" title="Spice level">${spiceIcons}</span>
+                  <span class="text-[10px] px-1.5 py-0.2 rounded bg-white/5 text-amber-200">${item.category}</span>
+                  ${item.portion ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-300 font-mono">${item.portion}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-gray-300 line-clamp-2 leading-relaxed">${item.desc}</p>
+              </div>
+
+              <!-- Add to Cart or Quantity Selector -->
+              <div class="mt-2 flex items-center justify-between">
+                ${
+                  !isAvailable 
+                    ? `<span class="text-[11px] text-rose-400 font-semibold">Sold Out</span>`
+                    : qty > 0 
+                      ? `
+                        <div class="flex items-center gap-2 bg-amber-500/20 border border-amber-500/40 rounded-xl px-2 py-1">
+                          <button onclick="updateCartItemQty(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-amber-500 text-charcoal font-bold flex items-center justify-center text-xs active:scale-90">-</button>
+                          <span class="text-xs font-bold text-amber-300 px-1">${qty}</span>
+                          <button onclick="updateCartItemQty(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-amber-500 text-charcoal font-bold flex items-center justify-center text-xs active:scale-90">+</button>
+                        </div>
+                      `
+                      : `
+                        <button onclick="updateCartItemQty(${item.id}, 1)" class="btn-gold px-4 py-1.5 rounded-xl text-xs font-bold shadow-md">
+                          + Add
+                        </button>
+                      `
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHomeRecommendations() {
+      const container = document.getElementById('home-recommendations');
+      const specials = GunturDB.state.menu.slice(0, 4);
+      container.innerHTML = specials.map(item => `
+        <div onclick="switchTab('menu')" class="p-3 rounded-2xl glass-card flex items-center justify-between gap-3 cursor-pointer hover:border-amber-500/40 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">${item.emoji}</span>
+            <div>
+              <h5 class="font-serif font-bold text-xs text-white">${item.name}</h5>
+              <span class="text-[10px] text-amber-300/80">${item.category} · ${item.portion || ''}</span>
+            </div>
+          </div>
+          <span class="text-amber-400 font-bold text-xs">${GunturUtils.formatCurrency(item.price)}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateCartItemQty(itemId, delta) {
+      cart[itemId] = (cart[itemId] || 0) + delta;
+      if (cart[itemId] <= 0) delete cart[itemId];
+
+      localStorage.setItem(`NAWAABS_CART_${currentTableId}`, JSON.stringify(cart));
+      updateCartBadge();
+      renderMenuItems();
+      if (currentTab === 'cart') renderCartView();
+      GunturSound.click();
+    }
+
+    function clearCart() {
+      cart = {};
+      localStorage.removeItem(`NAWAABS_CART_${currentTableId}`);
+      updateCartBadge();
+      renderMenuItems();
+      if (currentTab === 'cart') renderCartView();
+      GunturUtils.toast('Cart cleared.');
+    }
+
+    function updateCartBadge() {
+      const totalQty = Object.values(cart).reduce((sum, q) => sum + q, 0);
+      const badge = document.getElementById('cart-nav-badge');
+      if (totalQty > 0) {
+        badge.textContent = totalQty;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // Cart View with Cumulative Billing Handling
+    function renderCartView() {
+      const container = document.getElementById('cart-content-container');
+      const itemIds = Object.keys(cart);
+      const activeOrder = GunturDB.getActiveOrderForTable(currentTableId);
+
+      if (!itemIds.length) {
+        container.innerHTML = `
+          <div class="text-center py-12 glass-card rounded-3xl p-6 text-gray-400 space-y-3">
+            <span class="text-4xl">🛒</span>
+            <h4 class="font-bold text-base text-white">Your Mandi Cart is Empty</h4>
+            <p class="text-xs">Browse our signature Juicy Mandi, Al Faham, and Kunafa to add items for your table.</p>
+            ${activeOrder ? `
+              <div class="p-3 rounded-2xl bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs">
+                Active Table Total so far: <b>${GunturUtils.formatCurrency(activeOrder.total)}</b>
+                <button onclick="switchTab('orders')" class="underline block mx-auto mt-1">View Current Running Bill →</button>
+              </div>
+            ` : ''}
+            <button onclick="switchTab('menu')" class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold inline-block mt-2">
+              Explore Mandi Menu
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      let subtotal = 0;
+      const menu = GunturDB.state.menu;
+
+      const itemsHtml = itemIds.map(id => {
+        const item = menu.find(m => m.id == id);
+        if (!item) return '';
+        const qty = cart[id];
+        const itemTotal = item.price * qty;
+        subtotal += itemTotal;
+
+        return `
+          <div class="p-3 rounded-2xl glass-card flex items-center justify-between gap-3 border border-amber-500/20">
+            <div class="flex items-center gap-2.5">
+              <span class="${item.isVeg ? 'veg-indicator' : 'nonveg-indicator'}"></span>
+              <div>
+                <h5 class="font-serif font-bold text-xs text-white">${item.name}</h5>
+                <span class="text-[11px] text-gray-400">${GunturUtils.formatCurrency(item.price)} × ${qty}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1.5 bg-black/40 border border-amber-500/30 rounded-lg px-2 py-0.5">
+                <button onclick="updateCartItemQty(${item.id}, -1)" class="text-xs font-bold text-amber-400 px-1">-</button>
+                <span class="text-xs font-bold text-white px-1">${qty}</span>
+                <button onclick="updateCartItemQty(${item.id}, 1)" class="text-xs font-bold text-amber-400 px-1">+</button>
+              </div>
+              <span class="text-amber-400 font-bold text-xs w-16 text-right">${GunturUtils.formatCurrency(itemTotal)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const gst = Math.round(subtotal * 0.05);
+      const newItemsTotal = subtotal + gst;
+      const activeTotal = activeOrder ? activeOrder.total : 0;
+      const combinedTotal = activeTotal + newItemsTotal;
+
+      container.innerHTML = `
+        ${activeOrder ? `
+          <div class="p-3.5 rounded-2xl bg-amber-950/60 border border-amber-500/50 text-xs space-y-1">
+            <div class="flex items-center justify-between text-amber-300 font-bold">
+              <span>➕ Adding to Running Table Bill</span>
+              <span class="font-mono">Round ${(activeOrder.rounds || 1) + 1}</span>
+            </div>
+            <p class="text-[11px] text-amber-100/70">
+              Previous Bill (Delivered/In Kitchen): <b>${GunturUtils.formatCurrency(activeTotal)}</b>. These items will be automatically appended to your total bill!
+            </p>
+          </div>
+        ` : ''}
+
+        <div class="space-y-2">
+          ${itemsHtml}
+        </div>
+
+        <div class="glass-card p-3 rounded-2xl space-y-1.5 border border-amber-500/20">
+          <label class="text-[11px] font-semibold text-gray-300">Special Mandi Instructions (Optional):</label>
+          <input 
+            type="text" 
+            id="order-notes-input" 
+            placeholder="e.g. Extra spicy garlic mayonnaise, crispy fry chicken..." 
+            class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-500"
+          />
+        </div>
+
+        <div class="glass-gold p-4 rounded-2xl space-y-2 text-xs border border-amber-500/30">
+          <div class="flex justify-between text-gray-300">
+            <span>New Items Subtotal:</span>
+            <span>${GunturUtils.formatCurrency(subtotal)}</span>
+          </div>
+          <div class="flex justify-between text-gray-300">
+            <span>GST (5%):</span>
+            <span>${GunturUtils.formatCurrency(gst)}</span>
+          </div>
+          ${activeOrder ? `
+            <div class="flex justify-between text-amber-300/80 pt-1 border-t border-amber-500/20">
+              <span>Previous Delivered Bill:</span>
+              <span>+ ${GunturUtils.formatCurrency(activeTotal)}</span>
+            </div>
+          ` : ''}
+          <div class="border-t border-amber-500/20 pt-2 flex justify-between items-center text-sm font-bold text-white">
+            <span class="text-amber-400">${activeOrder ? 'Updated Combined Bill:' : 'Grand Total:'}</span>
+            <span class="text-amber-400 text-base">${GunturUtils.formatCurrency(combinedTotal)}</span>
+          </div>
+        </div>
+
+        <button onclick="placeCustomerOrder(${subtotal}, ${gst}, ${newItemsTotal})" class="w-full btn-gold py-3.5 rounded-2xl text-sm font-bold shadow-xl flex items-center justify-center gap-2">
+          <span>${activeOrder ? 'Add Items to Active Bill' : 'Place Mandi Order for Table ' + currentTableId}</span>
+          <span>→</span>
+        </button>
+      `;
+    }
+
+    function placeCustomerOrder(subtotal, tax, grandTotal) {
+      const itemIds = Object.keys(cart);
+      if (!itemIds.length) return;
+
+      const menu = GunturDB.state.menu;
+      const orderItems = itemIds.map(id => {
+        const item = menu.find(m => m.id == id);
+        return {
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: cart[id],
+          category: item.category,
+          isVeg: item.isVeg,
+          emoji: item.emoji
+        };
+      });
+
+      const notes = document.getElementById('order-notes-input')?.value || '';
+
+      // Uses createOrAppendOrder: If table already has an active bill, automatically appends!
+      const order = GunturDB.createOrAppendOrder({
+        tableId: currentTableId,
+        guestName: `Table ${currentTableId} Diner`,
+        items: orderItems,
+        notes,
+        subtotal,
+        tax,
+        total: grandTotal,
+        sessionToken
+      });
+
+      cart = {};
+      localStorage.removeItem(`NAWAABS_CART_${currentTableId}`);
+      updateCartBadge();
+
+      GunturUtils.toast('Order items added to table bill! Tracking status.', 'success');
+      switchTab('orders');
+    }
+
+    // Trigger Bill Generation (Customer flow after served or anytime)
+    function triggerBillGeneration() {
+      closeCallStaffModal();
+      const activeOrder = GunturDB.getActiveOrderForTable(currentTableId);
+      if (!activeOrder) {
+        GunturUtils.toast('No active order placed yet for Table ' + currentTableId, 'error');
+        return;
+      }
+
+      GunturDB.requestBillForTable(currentTableId);
+      GunturUtils.toast('💳 Bill Requested! Reception notified to print final bill and bring card machine.', 'success', 5000);
+      switchTab('orders');
+    }
+
+    // Orders View with Status Stepper and "Generate Bill" Status Bar
+    function renderOrdersView() {
+      const container = document.getElementById('orders-list-container');
+      const orders = GunturDB.state.orders.filter(o => o.tableId === currentTableId);
+
+      if (!orders.length) {
+        container.innerHTML = `
+          <div class="text-center py-12 glass-card rounded-3xl p-6 text-gray-400 space-y-2">
+            <span class="text-4xl">📋</span>
+            <h4 class="font-bold text-base text-white">No Active Orders Yet</h4>
+            <p class="text-xs">Once you place your Mandi order, track kitchen acceptance, cooking timer, and request bill here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = orders.map(order => {
+        const steps = [
+          { key: 'PLACED', label: 'Order Placed', desc: 'Sent to reception' },
+          { key: 'ACCEPTED', label: 'Order Accepted', desc: 'Forwarded to Mandi chef' },
+          { key: 'PREPARING', label: 'Cooking in Progress', desc: 'Mandi roasting on coals' },
+          { key: 'READY', label: 'Platter Ready', desc: 'Hot platter ready on pass' },
+          { key: 'SERVED', label: 'Food Served', desc: 'Enjoy your Arabian feast!' },
+          { key: 'BILL_REQUESTED', label: 'Bill Generated', desc: 'Reception bringing POS / Bill' }
+        ];
+
+        const statusRank = {
+          'PLACED': 1,
+          'ACCEPTED': 2,
+          'PREPARING': 3,
+          'READY': 4,
+          'SERVED': 5,
+          'BILL_REQUESTED': 6,
+          'COMPLETED': 7,
+          'REJECTED': -1
+        };
+
+        const currentRank = statusRank[order.status] || 1;
+        const isReady = order.status === 'READY';
+        const isServed = order.status === 'SERVED';
+        const isBillRequested = order.status === 'BILL_REQUESTED' || order.billRequested;
+        const isRejected = order.status === 'REJECTED';
+
+        const stepperHtml = isRejected ? `
+          <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs">
+            <p class="font-bold">❌ Order Declined by Reception</p>
+            <p class="mt-0.5">${order.rejectReason || 'Kitchen at maximum capacity.'}</p>
+          </div>
+        ` : `
+          <div class="space-y-3 relative pl-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/10">
+            ${steps.map((st, idx) => {
+              const rank = idx + 1;
+              const isDone = currentRank >= rank;
+              const isCurrent = currentRank === rank;
+
+              return `
+                <div class="relative flex items-start gap-3">
+                  <div class="absolute -left-6 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                    isDone 
+                      ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/50' 
+                      : 'bg-surfaceCard border border-white/20 text-gray-500'
+                  } ${isCurrent ? 'ring-4 ring-emerald-400/30 animate-pulse' : ''}">
+                    ${isDone ? '✓' : rank}
+                  </div>
+                  <div>
+                    <h5 class="text-xs font-bold ${isDone ? 'text-white' : 'text-gray-500'}">${st.label}</h5>
+                    <p class="text-[10px] ${isDone ? 'text-gray-300' : 'text-gray-600'}">${st.desc}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        return `
+          <div class="p-4 rounded-3xl glass-card border border-amber-500/25 space-y-4">
+            <div class="flex items-center justify-between border-b border-amber-500/20 pb-3">
+              <div>
+                <span class="text-xs font-mono text-amber-400 font-bold">#${order.id}</span>
+                ${order.rounds > 1 ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30 ml-1.5">Round ${order.rounds}</span>` : ''}
+                <span class="text-[10px] text-gray-400 ml-2">${GunturUtils.formatTime(order.createdAt)}</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                isBillRequested ? 'bg-amber-500 text-black font-black animate-pulse' :
+                isReady ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 animate-pulse' :
+                isServed ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30' :
+                'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+              }">
+                ${isBillRequested ? 'BILL REQUESTED' : order.status}
+              </span>
+            </div>
+
+            <!-- Cumulative Item Breakdown -->
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between text-gray-400 font-semibold text-[11px] border-b border-white/5 pb-1">
+                <span>Bill Items (${order.items.length}):</span>
+                <span>Amount</span>
+              </div>
+              ${(() => {
+                const isDrinkItem = (it) => {
+                  if (it.category === 'Beverages') return true;
+                  const menuMatch = GunturDB.state.menu.find(m => m.id == it.id);
+                  return menuMatch && menuMatch.category === 'Beverages';
+                };
+                const foodItems = order.items.filter(it => !isDrinkItem(it));
+                const drinkItems = order.items.filter(it => isDrinkItem(it));
+                const drinksSubtotal = drinkItems.reduce((sum, it) => sum + (it.price * it.qty), 0);
+
+                return `
+                  ${foodItems.map(it => `
+                    <div class="flex justify-between text-gray-300">
+                      <span>${it.emoji || '🍽️'} ${it.name} × ${it.qty}</span>
+                      <span class="font-mono">${GunturUtils.formatCurrency(it.price * it.qty)}</span>
+                    </div>
+                  `).join('')}
+                  ${drinkItems.length ? `
+                    <div class="pt-1.5 mt-1.5 border-t border-white/5 space-y-1">
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">🍹 Drinks &amp; Water Added to Bill</div>
+                      ${drinkItems.map(it => `
+                        <div class="flex justify-between text-sky-200/90">
+                          <span>${it.emoji || '🍹'} ${it.name} × ${it.qty}</span>
+                          <span class="font-mono">${GunturUtils.formatCurrency(it.price * it.qty)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                  ${order.notes ? `<p class="text-[11px] text-amber-300/80 italic mt-1">Note: "${order.notes}"</p>` : ''}
+                  <div class="border-t border-white/10 pt-2 mt-2 space-y-1 text-[11px] text-gray-400">
+                    ${drinksSubtotal > 0 ? `
+                      <div class="flex justify-between text-sky-300/90">
+                        <span>Drinks &amp; Water Subtotal:</span>
+                        <span class="font-mono">${GunturUtils.formatCurrency(drinksSubtotal)}</span>
+                      </div>
+                    ` : ''}
+                    <div class="flex justify-between">
+                      <span>Subtotal (Food + Drinks):</span>
+                      <span class="font-mono">${GunturUtils.formatCurrency(order.subtotal || 0)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>GST (5%):</span>
+                      <span class="font-mono">${GunturUtils.formatCurrency(order.tax || 0)}</span>
+                    </div>
+                  </div>
+                `;
+              })()}
+              
+              <div class="border-t border-white/10 pt-2 flex justify-between font-bold text-white text-xs">
+                <span>Cumulative Total (incl. GST):</span>
+                <span class="text-amber-400 text-sm font-black">${GunturUtils.formatCurrency(order.total)}</span>
+              </div>
+            </div>
+
+            <!-- Vertical Progress Stepper -->
+            ${stepperHtml}
+
+            <!-- Status Bar Actions: Want More Food / Drinks OR Generate Bill -->
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              ${
+                !isBillRequested && !isRejected ? `
+                  <!-- Option to order more items (appends to this bill) -->
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="switchTab('menu')" class="py-2.5 rounded-xl bg-surfaceCard hover:border-amber-500/50 border border-white/10 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+                      <span>➕</span>
+                      <span>Order More Dishes</span>
+                    </button>
+                    <button onclick="filterAndShowMenu('Beverages')" class="py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                      <span>🍹</span>
+                      <span>Add Drinks / Water</span>
+                    </button>
+                  </div>
+                  <!-- Status bar: Generate Bill after served or anytime -->
+                  <button onclick="triggerBillGeneration()" class="w-full py-2.5 rounded-xl btn-gold text-charcoal font-black text-xs shadow-lg active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <span>💳</span>
+                    <span>Generate Bill</span>
+                  </button>
+                ` : isBillRequested ? `
+                  <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs text-center font-bold">
+                    💳 Final Bill Generated (Total: ${GunturUtils.formatCurrency(order.total)}) · Receptionist is bringing the bill to Table ${currentTableId}
+                  </div>
+                ` : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCallStaffModal() {
+      document.getElementById('call-staff-modal').classList.remove('hidden');
+    }
+
+    function closeCallStaffModal() {
+      document.getElementById('call-staff-modal').classList.add('hidden');
+    }
+
+    function submitServiceCall(type, icon) {
+      closeCallStaffModal();
+      GunturDB.createServiceRequest(currentTableId, type);
+      GunturUtils.toast(`🔔 Alert sent to reception: ${type}`);
+      checkActiveServiceAlerts();
+    }
+
+    function checkActiveServiceAlerts() {
+      const container = document.getElementById('active-service-alert');
+      const activeCalls = GunturDB.state.serviceRequests.filter(r => r.tableId === currentTableId && r.status === 'PENDING');
+      
+      if (activeCalls.length > 0) {
+        const latest = activeCalls[0];
+        container.classList.remove('hidden');
+        container.innerHTML = `
+          <div class="p-3 rounded-2xl bg-amber-950/60 border border-amber-500/40 text-amber-200 text-xs flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span>Waiter notified: <b>${latest.type}</b></span>
+            </div>
+            <span class="text-[10px] text-gray-400">Assigned</span>
+          </div>
+        `;
+      } else {
+        container.classList.add('hidden');
+      }
+    }
+
+    function toggleWifiPassword() {
+      showWifiPw = !showWifiPw;
+      const pwDisplay = document.getElementById('wifi-password-display');
+      const settings = GunturDB.state.settings;
+      pwDisplay.textContent = showWifiPw ? settings.wifiPassword : '••••••••••••';
+    }
+
+    function copyWifiPassword() {
+      const settings = GunturDB.state.settings;
+      navigator.clipboard.writeText(settings.wifiPassword).then(() => {
+        GunturUtils.toast('Nawaabs Guest Wi-Fi password copied!', 'success');
+      }).catch(() => {
+        GunturUtils.toast(`Password: ${settings.wifiPassword}`, 'info');
+      });
+    }
+
+    function checkGamesAccess() {
+      const hasOrder = GunturDB.state.orders.some(o => o.tableId === currentTableId);
+      const lockBanner = document.getElementById('games-lock-banner');
+      if (lockBanner) {
+        if (!hasOrder) {
+          lockBanner.classList.remove('hidden');
+        } else {
+          lockBanner.classList.add('hidden');
+        }
+      }
+    }
+
+    function switchGame(gameKey) {
+      ['ttt', 'memory', 'rps', 'trivia'].forEach(k => {
+        const container = document.getElementById(`game-${k}-container`);
+        const tabBtn = document.getElementById(`game-tab-${k}`);
+        if (k === gameKey) {
+          container.classList.remove('hidden');
+          tabBtn.className = 'p-2 rounded-xl bg-amber-500 text-charcoal font-bold text-center';
+        } else {
+          container.classList.add('hidden');
+          tabBtn.className = 'p-2 rounded-xl bg-surfaceCard text-gray-300 border border-surfaceBorder text-center';
+        }
+      });
+      if (gameKey === 'memory') initMemoryGame();
+      if (gameKey === 'trivia') renderTriviaQuestion();
+    }
+
+    // --- GAME 1: TIC TAC TOE ---
+    let tttBoard = Array(9).fill('');
+    let tttGameOver = false;
+
+    function playTTT(index) {
+      if (tttBoard[index] || tttGameOver) return;
+      tttBoard[index] = 'X';
+      GunturSound.click();
+      renderTTT();
+
+      if (checkTTTWinner('X')) {
+        document.getElementById('ttt-status-msg').textContent = '🎉 You Won!';
+        tttGameOver = true;
+        return;
+      }
+      if (tttBoard.every(c => c !== '')) {
+        document.getElementById('ttt-status-msg').textContent = 'It\'s a Draw!';
+        tttGameOver = true;
+        return;
+      }
+
+      document.getElementById('ttt-status-msg').textContent = 'Mandi Chef thinking...';
+      setTimeout(() => {
+        botMoveTTT();
+      }, 400);
+    }
+
+    function botMoveTTT() {
+      if (tttGameOver) return;
+      const emptyIndices = tttBoard.map((c, i) => c === '' ? i : null).filter(i => i !== null);
+      if (!emptyIndices.length) return;
+
+      const randomChoice = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      tttBoard[randomChoice] = 'O';
+      renderTTT();
+
+      if (checkTTTWinner('O')) {
+        document.getElementById('ttt-status-msg').textContent = '👨‍🍳 Mandi Chef Won!';
+        tttGameOver = true;
+      } else if (tttBoard.every(c => c !== '')) {
+        document.getElementById('ttt-status-msg').textContent = 'It\'s a Draw!';
+        tttGameOver = true;
+      } else {
+        document.getElementById('ttt-status-msg').textContent = 'Your Turn (X)';
+      }
+    }
+
+    function checkTTTWinner(mark) {
+      const wins = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+      return wins.some(([a, b, c]) => tttBoard[a] === mark && tttBoard[b] === mark && tttBoard[c] === mark);
+    }
+
+    function renderTTT() {
+      for (let i = 0; i < 9; i++) {
+        const btn = document.getElementById(`ttt-c${i}`);
+        btn.textContent = tttBoard[i];
+        if (tttBoard[i] === 'X') {
+          btn.className = 'w-full aspect-square rounded-2xl bg-black/40 border border-amber-500 text-2xl font-bold flex items-center justify-center text-amber-400';
+        } else if (tttBoard[i] === 'O') {
+          btn.className = 'w-full aspect-square rounded-2xl bg-black/40 border border-emerald-500 text-2xl font-bold flex items-center justify-center text-emerald-400';
+        } else {
+          btn.className = 'w-full aspect-square rounded-2xl bg-black/40 border border-amber-500/30 text-2xl font-bold flex items-center justify-center hover:bg-amber-500/10 transition';
+        }
+      }
+    }
+
+    function resetTTT() {
+      tttBoard = Array(9).fill('');
+      tttGameOver = false;
+      document.getElementById('ttt-status-msg').textContent = 'Your Turn (X)';
+      renderTTT();
+    }
+
+    // --- GAME 2: MEMORY MATCH ---
+    const memoryEmojis = ['🍗', '🥩', '🌯', '🥙', '🍯', '🍹'];
+    let memCards = [];
+    let flippedIndices = [];
+    let matchedIndices = [];
+    let memMoves = 0;
+
+    function initMemoryGame() {
+      const deck = [...memoryEmojis, ...memoryEmojis].sort(() => Math.random() - 0.5);
+      memCards = deck;
+      flippedIndices = [];
+      matchedIndices = [];
+      memMoves = 0;
+      document.getElementById('mem-moves').textContent = '0';
+      document.getElementById('mem-matches').textContent = '0/6';
+      renderMemoryCards();
+    }
+
+    function renderMemoryCards() {
+      const grid = document.getElementById('memory-grid');
+      grid.innerHTML = memCards.map((emoji, idx) => {
+        const isFlipped = flippedIndices.includes(idx) || matchedIndices.includes(idx);
+        return `
+          <button 
+            onclick="flipMemoryCard(${idx})" 
+            class="aspect-square rounded-xl text-xl flex items-center justify-center font-bold transition transform duration-200 ${
+              isFlipped 
+                ? 'bg-amber-500/20 border-2 border-amber-500 text-white' 
+                : 'bg-surfaceCard border border-white/10 hover:border-amber-500/40'
+            }"
+          >
+            ${isFlipped ? emoji : '❓'}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function flipMemoryCard(idx) {
+      if (flippedIndices.length >= 2 || flippedIndices.includes(idx) || matchedIndices.includes(idx)) return;
+      flippedIndices.push(idx);
+      GunturSound.click();
+      renderMemoryCards();
+
+      if (flippedIndices.length === 2) {
+        memMoves++;
+        document.getElementById('mem-moves').textContent = memMoves;
+        const [first, second] = flippedIndices;
+        if (memCards[first] === memCards[second]) {
+          matchedIndices.push(first, second);
+          flippedIndices = [];
+          document.getElementById('mem-matches').textContent = `${matchedIndices.length / 2}/6`;
+          GunturSound.chimeReady();
+          renderMemoryCards();
+          if (matchedIndices.length === memCards.length) {
+            GunturUtils.toast('🎉 All pairs matched! You know your Arabian dishes!');
+          }
+        } else {
+          setTimeout(() => {
+            flippedIndices = [];
+            renderMemoryCards();
+          }, 800);
+        }
+      }
+    }
+
+    // --- GAME 3: ROCK PAPER SCISSORS ---
+    function playRPS(userChoice) {
+      const choices = ['rock', 'paper', 'scissors'];
+      const emojis = { rock: '✊', paper: '✋', scissors: '✌️' };
+      const botChoice = choices[Math.floor(Math.random() * choices.length)];
+
+      document.getElementById('rps-user-choice').textContent = emojis[userChoice];
+      document.getElementById('rps-bot-choice').textContent = emojis[botChoice];
+
+      const resultText = document.getElementById('rps-result-text');
+
+      if (userChoice === botChoice) {
+        resultText.textContent = "It's a Tie! Both ordered the same Mandi.";
+        resultText.className = 'text-sm font-bold text-amber-300';
+      } else if (
+        (userChoice === 'rock' && botChoice === 'scissors') ||
+        (userChoice === 'paper' && botChoice === 'rock') ||
+        (userChoice === 'scissors' && botChoice === 'paper')
+      ) {
+        resultText.textContent = "🎉 You Won against Usthad Chef! Enjoy your feast!";
+        resultText.className = 'text-sm font-bold text-emerald-400';
+        GunturSound.chimeReady();
+      } else {
+        resultText.textContent = "Chef won this round! Try again!";
+        resultText.className = 'text-sm font-bold text-rose-400';
+      }
+    }
+
+    // --- GAME 4: ARABIAN CUISINE TRIVIA ---
+    const triviaQuestions = [
+      {
+        q: 'From which Middle Eastern country did the authentic "Mandi" rice style originate?',
+        options: ['Yemen', 'Lebanon', 'Egypt', 'Turkey'],
+        correct: 0
+      },
+      {
+        q: 'What is the signature Arabic garlic cream sauce served with Al Faham & Shawarma called?',
+        options: ['Toum', 'Tahini', 'Hummus', 'Baba Ganoush'],
+        correct: 0
+      },
+      {
+        q: 'What distinguishes "Al Faham" chicken preparation in Arabian cuisine?',
+        options: ['Deep fried in peanut oil', 'Charcoal grilled with Arabian spices', 'Boiled in turmeric', 'Steamed in banana leaf'],
+        correct: 1
+      },
+      {
+        q: 'Which famous Middle Eastern cheese-stuffed dessert is finished with orange blossom sugar syrup?',
+        options: ['Kunafa', 'Baklava', 'Basbousa', 'Umm Ali'],
+        correct: 0
+      },
+      {
+        q: 'What is the round Arabic pita flatbread served with Mandi and Shawarma called?',
+        options: ['Khubz', 'Lavash', 'Parotta', 'Puri'],
+        correct: 0
+      }
+    ];
+
+    let triviaIndex = 0;
+    let triviaScore = 0;
+    let triviaAnswered = false;
+
+    function renderTriviaQuestion() {
+      const card = document.getElementById('trivia-card');
+      const item = triviaQuestions[triviaIndex];
+      triviaAnswered = false;
+      document.getElementById('trivia-next-btn').classList.add('hidden');
+      document.getElementById('trivia-score').textContent = `${triviaScore}/${triviaQuestions.length}`;
+
+      card.innerHTML = `
+        <p class="text-xs text-amber-200/60 font-semibold">Question ${triviaIndex + 1} of ${triviaQuestions.length}</p>
+        <p class="text-sm font-bold text-white leading-snug">${item.q}</p>
+        <div class="space-y-2 mt-2">
+          ${item.options.map((opt, i) => `
+            <button 
+              onclick="answerTrivia(${i})" 
+              id="trivia-opt-${i}"
+              class="w-full text-left px-3.5 py-2 rounded-xl bg-surfaceCard hover:bg-amber-500/20 border border-white/10 text-xs font-medium text-gray-200 transition"
+            >
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function answerTrivia(selectedIndex) {
+      if (triviaAnswered) return;
+      triviaAnswered = true;
+      const item = triviaQuestions[triviaIndex];
+      const nextBtn = document.getElementById('trivia-next-btn');
+
+      if (selectedIndex === item.correct) {
+        document.getElementById(`trivia-opt-${selectedIndex}`).className = 'w-full text-left px-3.5 py-2 rounded-xl bg-emerald-950 border border-emerald-500 text-xs font-bold text-emerald-300';
+        triviaScore++;
+        GunturSound.chimeReady();
+      } else {
+        document.getElementById(`trivia-opt-${selectedIndex}`).className = 'w-full text-left px-3.5 py-2 rounded-xl bg-rose-950 border border-rose-500 text-xs font-bold text-rose-300';
+        document.getElementById(`trivia-opt-${item.correct}`).className = 'w-full text-left px-3.5 py-2 rounded-xl bg-emerald-950 border border-emerald-500 text-xs font-bold text-emerald-300';
+      }
+
+      document.getElementById('trivia-score').textContent = `${triviaScore}/${triviaQuestions.length}`;
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextTriviaQuestion() {
+      triviaIndex++;
+      if (triviaIndex >= triviaQuestions.length) {
+        const card = document.getElementById('trivia-card');
+        card.innerHTML = `
+          <div class="text-center py-4 space-y-2">
+            <span class="text-3xl">🏆</span>
+            <h5 class="font-serif font-bold text-sm text-gold">Mandi Connoisseur!</h5>
+            <p class="text-xs text-white">You scored ${triviaScore} out of ${triviaQuestions.length}!</p>
+            <p class="text-[11px] text-gray-400">You truly know your authentic Middle Eastern flavors.</p>
+            <button onclick="triviaIndex=0;triviaScore=0;renderTriviaQuestion()" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold mt-2">Play Again</button>
+          </div>
+        `;
+        document.getElementById('trivia-next-btn').classList.add('hidden');
+      } else {
+        renderTriviaQuestion();
+      }
+    }
+
+    function checkReadyOrders() {
+      const orders = GunturDB.state.orders.filter(o => o.tableId === currentTableId);
+      const readyOrder = orders.find(o => o.status === 'READY');
+      const banner = document.getElementById('celebration-banner');
+      const dot = document.getElementById('orders-nav-dot');
+
+      if (readyOrder) {
+        banner.classList.remove('hidden');
+        dot.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+        dot.classList.add('hidden');
+      }
+    }
+
+    function updateActiveBillBanner() {
+      const activeOrder = GunturDB.getActiveOrderForTable(currentTableId);
+      const banner = document.getElementById('active-bill-banner');
+      const amountEl = document.getElementById('active-bill-amount');
+
+      if (activeOrder && activeOrder.total > 0 && !activeOrder.billRequested) {
+        banner.classList.remove('hidden');
+        amountEl.textContent = GunturUtils.formatCurrency(activeOrder.total);
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateAllViews() {
+      renderCategories();
+      renderMenuItems();
+      renderHomeRecommendations();
+      updateCartBadge();
+      checkActiveServiceAlerts();
+      checkReadyOrders();
+      updateActiveBillBanner();
+      if (currentTab === 'cart') renderCartView();
+      if (currentTab === 'orders') renderOrdersView();
+      
+      const settings = GunturDB.state.settings;
+      if (settings) {
+        document.getElementById('wifi-ssid-display').textContent = settings.wifiSSID;
+        if (showWifiPw) {
+          document.getElementById('wifi-password-display').textContent = settings.wifiPassword;
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTableIdentification();
+      updateAllViews();
+
+      GunturDB.subscribe((state, meta) => {
+        updateAllViews();
+        if (meta && meta.type === 'ORDER_STATUS_CHANGED') {
+          const ord = state.orders.find(o => o.id === meta.orderId);
+          if (ord && ord.tableId === currentTableId) {
+            if (meta.newStatus === 'READY') {
+              GunturUtils.toast(`🎉 Your Mandi platter #${ord.id} is READY! Waiter is serving it hot.`, 'success', 5000);
+            } else if (meta.newStatus === 'ACCEPTED') {
+              GunturUtils.toast(`👨‍🍳 Reception accepted your order #${ord.id}! Chef is preparing.`, 'info');
+            } else if (meta.newStatus === 'SERVED') {
+              GunturUtils.toast(`🍽️ Mandi served. Enjoy your feast! Tap 'Generate Bill' when finished.`, 'success', 4000);
+            }
+          }
+        }
+        if (meta && meta.type === 'SERVICE_REQUEST_RESOLVED') {
+          GunturUtils.toast(`✓ Waiter attended to your service call.`, 'success');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

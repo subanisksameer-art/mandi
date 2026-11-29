@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nawaabs The Arabian Restaurant · Owner & Admin Management</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: '#D4AF37',
+            goldDark: '#B8972E',
+            amberArabian: '#F59E0B',
+            charcoal: '#140F0A',
+            deepSurface: '#0B0805',
+            surfaceCard: '#1A130C',
+            surfaceBorder: 'rgba(212, 175, 55, 0.2)'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" />
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #0B0805;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .glass-card {
+      background: rgba(26, 19, 12, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #F59E0B, #D4AF37);
+      color: #0B0805;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+      transform: translateY(-1px);
+    }
+    .veg-indicator {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #22c55e;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .veg-indicator::after {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .nonveg-indicator {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #ef4444;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nonveg-indicator::after {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-section, #print-section * { visibility: visible; }
+      #print-section {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        color: #000;
+        background: #fff;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#0B0805]/95 backdrop-blur-md border-b border-amber-500/25 px-6 py-3.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-xl shadow-lg">
+          👑
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif font-bold text-xl text-gold tracking-wide">NAWAABS</h1>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-semibold border border-amber-500/30">Owner Dashboard</span>
+          </div>
+          <p class="text-xs text-amber-200/60 font-serif italic">Mandi Revenue Analytics, Stock Configuration &amp; QR Printing</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="seedDemoOrders()" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition">
+          ⚡ Seed Sample Orders
+        </button>
+        <a href="index.html" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-white border border-white/10 font-medium transition">
+          Portal Home
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto p-6 flex-1 w-full space-y-6">
+
+    <!-- Top Analytics Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-3xl glass-card border border-amber-500/30">
+        <p class="text-xs font-medium text-amber-200/70 uppercase tracking-wider">Today's Revenue</p>
+        <h3 id="stat-revenue" class="text-3xl font-extrabold text-amber-400 mt-1">₹0</h3>
+        <span class="text-[11px] text-emerald-400 font-medium">Completed &amp; served</span>
+      </div>
+
+      <div class="p-4 rounded-3xl glass-card border border-amber-500/30">
+        <p class="text-xs font-medium text-amber-200/70 uppercase tracking-wider">Total Orders</p>
+        <h3 id="stat-orders" class="text-3xl font-extrabold text-white mt-1">0</h3>
+        <span class="text-[11px] text-gray-400 font-medium">Across all tables today</span>
+      </div>
+
+      <div class="p-4 rounded-3xl glass-card border border-amber-500/30">
+        <p class="text-xs font-medium text-amber-200/70 uppercase tracking-wider">Active Tables</p>
+        <h3 id="stat-tables" class="text-3xl font-extrabold text-indigo-400 mt-1">0 / 20</h3>
+        <span class="text-[11px] text-indigo-300 font-medium">Currently dining</span>
+      </div>
+
+      <div class="p-4 rounded-3xl glass-card border border-amber-500/30">
+        <p class="text-xs font-medium text-amber-200/70 uppercase tracking-wider">Menu Items</p>
+        <h3 id="stat-menu-count" class="text-3xl font-extrabold text-emerald-400 mt-1">0</h3>
+        <span class="text-[11px] text-emerald-300 font-medium">Active in catalog</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-2 border-b border-amber-500/20 pb-2">
+      <button onclick="switchTab('analytics')" id="tab-btn-analytics" class="px-5 py-2.5 rounded-2xl text-xs font-bold bg-amber-500 text-charcoal shadow-lg transition">
+        📊 Overview &amp; Mandi Sales
+      </button>
+      <button onclick="switchTab('menu')" id="tab-btn-menu" class="px-5 py-2.5 rounded-2xl text-xs font-bold bg-surfaceCard text-gray-300 border border-surfaceBorder hover:text-white transition">
+        🍽️ Mandi Menu Management
+      </button>
+      <button onclick="switchTab('qr')" id="tab-btn-qr" class="px-5 py-2.5 rounded-2xl text-xs font-bold bg-surfaceCard text-gray-300 border border-surfaceBorder hover:text-white transition">
+        📱 Table QR Code Generator
+      </button>
+      <button onclick="switchTab('settings')" id="tab-btn-settings" class="px-5 py-2.5 rounded-2xl text-xs font-bold bg-surfaceCard text-gray-300 border border-surfaceBorder hover:text-white transition">
+        ⚙️ Settings &amp; Guest Wi-Fi
+      </button>
+    </div>
+
+    <!-- TAB 1: ANALYTICS & POPULAR ITEMS -->
+    <section id="view-analytics" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="p-5 rounded-3xl glass-card border border-amber-500/30 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif font-bold text-base text-gold">🔥 Top 5 Best-Selling Mandi Dishes</h3>
+            <span class="text-xs text-gray-400">By quantity ordered</span>
+          </div>
+          <div id="popular-items-container" class="space-y-3"></div>
+        </div>
+
+        <div class="p-5 rounded-3xl glass-card border border-amber-500/30 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif font-bold text-base text-gold">⚡ Live Transaction Stream</h3>
+            <span class="text-xs text-gray-400">Real-time table orders</span>
+          </div>
+          <div id="recent-orders-container" class="space-y-2.5 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MENU MANAGEMENT -->
+    <section id="view-menu" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-serif font-bold text-lg text-gold">Nawaabs Arabian Menu Catalog</h3>
+          <p class="text-xs text-gray-400">Toggle item stock availability or add new culinary dishes</p>
+        </div>
+        <button onclick="openAddDishModal()" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold shadow-lg flex items-center gap-1.5">
+          <span>+</span> Add New Dish
+        </button>
+      </div>
+
+      <div class="glass-card rounded-3xl border border-amber-500/25 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-black/50 border-b border-amber-500/20 text-amber-200/70 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="p-3.5">Dish</th>
+                <th class="p-3.5">Category</th>
+                <th class="p-3.5">Diet</th>
+                <th class="p-3.5">Price</th>
+                <th class="p-3.5">Status</th>
+                <th class="p-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="menu-table-body" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QR CODE GENERATOR & PRINTING -->
+    <section id="view-qr" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif font-bold text-lg text-gold">Table QR Cards (Tables T01 – T20)</h3>
+          <p class="text-xs text-gray-400">Print high-resolution table tent cards or open customer view directly</p>
+        </div>
+        <button onclick="window.print()" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold shadow-lg flex items-center gap-1.5">
+          <span>🖨️</span> Print All 20 Table Cards
+        </button>
+      </div>
+
+      <div id="qr-grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- TAB 4: SETTINGS & WI-FI -->
+    <section id="view-settings" class="hidden space-y-6">
+      <div class="max-w-2xl mx-auto p-6 rounded-3xl glass-card border border-amber-500/30 space-y-5">
+        <h3 class="font-serif font-bold text-lg text-gold">Restaurant Profile &amp; Guest Wi-Fi</h3>
+        
+        <div class="space-y-4 text-xs">
+          <div>
+            <label class="block text-gray-400 font-semibold mb-1">Restaurant Name:</label>
+            <input type="text" id="settings-name" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-gray-400 font-semibold mb-1">Telugu / Local Branding:</label>
+            <input type="text" id="settings-telugu" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-gray-400 font-semibold mb-1">Tagline:</label>
+            <input type="text" id="settings-tagline" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-gray-400 font-semibold mb-1">Address (Arundelpet, Guntur):</label>
+            <input type="text" id="settings-address" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-400 font-semibold mb-1">Guest Wi-Fi Network (SSID):</label>
+              <input type="text" id="settings-wifi-ssid" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-gray-400 font-semibold mb-1">Guest Wi-Fi Password:</label>
+              <input type="text" id="settings-wifi-pw" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500 font-mono" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-400 font-semibold mb-1">Phone Contact:</label>
+              <input type="text" id="settings-phone" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-gray-400 font-semibold mb-1">GST Tax Rate (%):</label>
+              <input type="number" id="settings-gst" value="5" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <button onclick="saveSettings()" class="w-full btn-gold py-3 rounded-xl text-xs font-bold shadow-xl">
+            Save Settings (Syncs to All Customer Screens)
+          </button>
+        </div>
+
+        <div class="border-t border-white/10 pt-4 space-y-2">
+          <h4 class="font-bold text-xs text-rose-400">Danger Zone</h4>
+          <p class="text-[11px] text-gray-400">Reset all orders, calls, and restore default state for demo purposes:</p>
+          <button onclick="resetSystemData()" class="px-4 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-300 transition">
+            ⚠️ Reset Orders &amp; Clear Tables
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Add New Dish -->
+  <div id="add-dish-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl glass-card border border-amber-500/40 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h4 class="font-serif font-bold text-base text-gold">Add New Arabian Dish</h4>
+        <button onclick="closeAddDishModal()" class="text-gray-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-gray-300 mb-1">Dish Name:</label>
+          <input type="text" id="new-dish-name" placeholder="e.g. Mutton Juicy Mandi" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-gray-300 mb-1">Category:</label>
+            <select id="new-dish-category" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500">
+              <option value="Mandi Specials">Mandi Specials</option>
+              <option value="Broasted & Fried">Broasted &amp; Fried</option>
+              <option value="Starters">Starters</option>
+              <option value="Shawarma">Shawarma</option>
+              <option value="Tandoori & Grills">Tandoori &amp; Grills</option>
+              <option value="Biryani">Biryani</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Beverages">Beverages</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-300 mb-1">Price (₹):</label>
+            <input type="number" id="new-dish-price" placeholder="380" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-gray-300 mb-1">Dietary:</label>
+            <select id="new-dish-isveg" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500">
+              <option value="false">Non-Veg 🔴</option>
+              <option value="true">Pure Veg 🟢</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-300 mb-1">Portion:</label>
+            <input type="text" id="new-dish-portion" placeholder="Serves 1-2" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-gray-300 mb-1">Description:</label>
+          <textarea id="new-dish-desc" rows="2" placeholder="Authentic Yemeni Mandi preparation with spiced rice..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+        <button onclick="submitNewDish()" class="w-full btn-gold py-2.5 rounded-xl font-bold text-xs mt-2">
+          Save Dish to Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-section" class="p-8 hidden"></div>
+
+  <!-- Shared Scripts -->
+  <script src="shared.js"></script>
+
+  <script>
+    let currentTab = 'analytics';
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['analytics', 'menu', 'qr', 'settings'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          btn.className = 'px-5 py-2.5 rounded-2xl text-xs font-bold bg-amber-500 text-charcoal shadow-lg transition';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'px-5 py-2.5 rounded-2xl text-xs font-bold bg-surfaceCard text-gray-300 border border-surfaceBorder hover:text-white transition';
+        }
+      });
+      renderAll();
+    }
+
+    function updateStats() {
+      const stats = GunturDB.getStats();
+      document.getElementById('stat-revenue').textContent = GunturUtils.formatCurrency(stats.totalRevenue);
+      document.getElementById('stat-orders').textContent = stats.totalOrders;
+      document.getElementById('stat-tables').textContent = `${stats.occupiedTables} / 20`;
+      document.getElementById('stat-menu-count').textContent = GunturDB.state.menu.length;
+    }
+
+    function renderAnalytics() {
+      updateStats();
+      const stats = GunturDB.getStats();
+
+      const popContainer = document.getElementById('popular-items-container');
+      if (!stats.popularItems.length) {
+        popContainer.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">No Mandi order data recorded today. Seed sample orders or place an order from table view.</p>';
+      } else {
+        const max = Math.max(...stats.popularItems.map(p => p.count), 1);
+        popContainer.innerHTML = stats.popularItems.map((p, idx) => {
+          const pct = Math.round((p.count / max) * 100);
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-white">#${idx + 1} ${p.name}</span>
+                <span class="text-amber-400 font-bold">${p.count} ordered</span>
+              </div>
+              <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-amber-500 to-yellow-500 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const recentContainer = document.getElementById('recent-orders-container');
+      const orders = GunturDB.state.orders.slice(0, 10);
+      if (!orders.length) {
+        recentContainer.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">No transactions recorded yet today.</p>';
+      } else {
+        recentContainer.innerHTML = orders.map(o => `
+          <div class="p-3 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between text-xs">
+            <div>
+              <div class="flex items-center gap-2">
+                <b class="text-amber-400 font-mono">#${o.id}</b>
+                <span class="px-2 py-0.5 rounded-md bg-white/5 text-[10px] text-gray-300">Table ${o.tableId}</span>
+              </div>
+              <p class="text-[11px] text-gray-400 mt-0.5">${o.items.map(it => `${it.name} (${it.qty})`).join(', ')}</p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold text-white">${GunturUtils.formatCurrency(o.total)}</p>
+              <span class="text-[10px] text-gray-400">${o.status}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderMenuTable() {
+      const tbody = document.getElementById('menu-table-body');
+      const menu = GunturDB.state.menu;
+
+      tbody.innerHTML = menu.map(item => {
+        const isAvail = item.available !== false;
+        return `
+          <tr class="hover:bg-white/[0.02] transition">
+            <td class="p-3.5 flex items-center gap-3">
+              <img src="${item.image}" alt="${item.name}" class="w-9 h-9 rounded-lg object-cover bg-black/40" />
+              <div>
+                <b class="text-white">${item.name}</b>
+                <p class="text-[10px] text-gray-400 line-clamp-1">${item.desc}</p>
+              </div>
+            </td>
+            <td class="p-3.5 text-gray-300">${item.category}</td>
+            <td class="p-3.5">
+              <span class="${item.isVeg ? 'veg-indicator' : 'nonveg-indicator'}"></span>
+              <span class="text-[11px] text-gray-400 ml-1.5">${item.isVeg ? 'Veg' : 'Non-Veg'}</span>
+            </td>
+            <td class="p-3.5 font-bold text-amber-400">${GunturUtils.formatCurrency(item.price)}</td>
+            <td class="p-3.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                isAvail ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+              }">
+                ${isAvail ? 'In Stock' : 'Sold Out'}
+              </span>
+            </td>
+            <td class="p-3.5 text-right space-x-2">
+              <button onclick="toggleAvailability(${item.id})" class="px-2.5 py-1 rounded-lg ${isAvail ? 'bg-rose-950/60 border border-rose-500/40 text-rose-300' : 'bg-emerald-950/60 border border-emerald-500/40 text-emerald-300'} text-[11px] font-semibold transition">
+                ${isAvail ? 'Mark Sold Out' : 'Mark Available'}
+              </button>
+              <button onclick="deleteMenuItem(${item.id})" class="text-gray-500 hover:text-rose-400 text-xs px-1" title="Delete Dish">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleAvailability(itemId) {
+      GunturDB.toggleMenuAvailability(itemId);
+      renderMenuTable();
+      GunturUtils.toast('Mandi item stock status updated!');
+    }
+
+    function deleteMenuItem(itemId) {
+      if (confirm('Delete this dish from the menu?')) {
+        GunturDB.deleteMenuItem(itemId);
+        renderMenuTable();
+        GunturUtils.toast('Dish removed from menu.');
+      }
+    }
+
+    function openAddDishModal() {
+      document.getElementById('add-dish-modal').classList.remove('hidden');
+    }
+    function closeAddDishModal() {
+      document.getElementById('add-dish-modal').classList.add('hidden');
+    }
+    function submitNewDish() {
+      const name = document.getElementById('new-dish-name').value.trim();
+      const price = Number(document.getElementById('new-dish-price').value);
+      const category = document.getElementById('new-dish-category').value;
+      const isVeg = document.getElementById('new-dish-isveg').value === 'true';
+      const portion = document.getElementById('new-dish-portion').value.trim();
+      const desc = document.getElementById('new-dish-desc').value.trim();
+
+      if (!name || !price) {
+        GunturUtils.toast('Please enter name and price.', 'error');
+        return;
+      }
+
+      GunturDB.addMenuItem({
+        name,
+        price,
+        category,
+        isVeg,
+        portion: portion || 'Regular',
+        desc: desc || 'Authentic Arabian Mandi specialty.',
+        emoji: isVeg ? '🧀' : '🍗',
+        image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80'
+      });
+
+      closeAddDishModal();
+      renderMenuTable();
+      GunturUtils.toast('New Arabian dish added to catalog!', 'success');
+    }
+
+    function renderQRCodes() {
+      const container = document.getElementById('qr-grid-container');
+      const origin = window.location.origin;
+      const pathname = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+      const baseUrl = `${origin}${pathname}/customer.html`;
+
+      const cardsHtml = [];
+      const printCards = [];
+
+      for (let i = 1; i <= 20; i++) {
+        const tid = 'T' + String(i).padStart(2, '0');
+        const targetUrl = `${baseUrl}?table=${tid}`;
+        const qrImgSrc = GunturUtils.generateSimpleSVGQR(targetUrl, 200);
+
+        cardsHtml.push(`
+          <div class="p-4 rounded-3xl glass-card border border-amber-500/25 text-center flex flex-col items-center justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-center gap-1.5 text-gold font-bold text-base mb-1">
+                <span>🕌</span>
+                <span>NAWAABS</span>
+              </div>
+              <h4 class="font-black text-xl text-white">Table ${tid}</h4>
+              <p class="text-[10px] text-gray-400">Scan to Order Arabian Mandi</p>
+            </div>
+
+            <div class="p-3 bg-white rounded-2xl shadow-xl flex items-center justify-center">
+              <img src="${qrImgSrc}" alt="QR for Table ${tid}" class="w-36 h-36 object-contain" />
+            </div>
+
+            <div class="w-full space-y-1.5">
+              <a href="${targetUrl}" target="_blank" class="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition block">
+                Open Table ${tid} Mandi View ↗
+              </a>
+              <span class="text-[9px] text-gray-400 font-mono break-all block truncate">${targetUrl}</span>
+            </div>
+          </div>
+        `);
+
+        printCards.push(`
+          <div style="border: 2px solid #000; padding: 24px; text-align: center; border-radius: 12px; margin-bottom: 24px; page-break-inside: avoid; display: inline-block; width: 45%; margin-right: 4%;">
+            <h2 style="font-size: 22px; font-weight: bold; margin-bottom: 4px;">NAWAABS THE ARABIAN RESTAURANT</h2>
+            <p style="font-size: 12px; color: #555; margin-bottom: 12px;">Arundelpet, Guntur · Ph: 078427 28447</p>
+            <h1 style="font-size: 34px; font-weight: 900; margin: 8px 0;">TABLE ${tid}</h1>
+            <p style="font-size: 13px; font-weight: bold; margin-bottom: 12px;">SCAN TO ORDER MANDI &amp; CALL WAITER</p>
+            <img src="${qrImgSrc}" style="width: 180px; height: 180px; margin: 0 auto 12px;" />
+            <p style="font-size: 11px; color: #444;">Free Guest Wi-Fi: ${GunturDB.state.settings.wifiSSID} · Table Session Auto-Locked</p>
+          </div>
+        `);
+      }
+
+      container.innerHTML = cardsHtml.join('');
+      document.getElementById('print-section').innerHTML = `
+        <div style="text-align: center; margin-bottom: 30px;">
+          <h1 style="font-size: 28px; font-weight: bold;">Nawaabs The Arabian Restaurant · Dining Table QR Tent Cards</h1>
+          <p>Cut along borders and place on table acrylic stands</p>
+        </div>
+        ${printCards.join('')}
+      `;
+    }
+
+    function loadSettings() {
+      const s = GunturDB.state.settings;
+      document.getElementById('settings-name').value = s.name || '';
+      document.getElementById('settings-telugu').value = s.teluguName || 'నవాబ్స్ The అరేబియన్ రెస్టారెంట్';
+      document.getElementById('settings-tagline').value = s.tagline || '';
+      document.getElementById('settings-address').value = s.address || '';
+      document.getElementById('settings-wifi-ssid').value = s.wifiSSID || '';
+      document.getElementById('settings-wifi-pw').value = s.wifiPassword || '';
+      document.getElementById('settings-phone').value = s.phone || '';
+      document.getElementById('settings-gst').value = s.gstRate || 5;
+    }
+
+    function saveSettings() {
+      const updated = {
+        name: document.getElementById('settings-name').value,
+        teluguName: document.getElementById('settings-telugu').value,
+        tagline: document.getElementById('settings-tagline').value,
+        address: document.getElementById('settings-address').value,
+        wifiSSID: document.getElementById('settings-wifi-ssid').value,
+        wifiPassword: document.getElementById('settings-wifi-pw').value,
+        phone: document.getElementById('settings-phone').value,
+        gstRate: Number(document.getElementById('settings-gst').value)
+      };
+      GunturDB.updateSettings(updated);
+      GunturUtils.toast('Settings updated! Wi-Fi & Nawaabs details synced across devices.', 'success');
+    }
+
+    function resetSystemData() {
+      if (confirm('Reset all live Mandi orders, service calls and restore default state?')) {
+        GunturDB.resetToDefaults();
+        renderAll();
+        GunturUtils.toast('System reset to default clean state.', 'info');
+      }
+    }
+
+    function seedDemoOrders() {
+      const tables = ['T03', 'T07', 'T12', 'T18'];
+      const menu = GunturDB.state.menu;
+
+      GunturDB.createOrder({
+        tableId: 'T03',
+        guestName: 'Kareem & Friends',
+        items: [
+          { id: menu[1].id, name: menu[1].name, price: menu[1].price, qty: 1, isVeg: menu[1].isVeg, emoji: menu[1].emoji },
+          { id: menu[7].id, name: menu[7].name, price: menu[7].price, qty: 2, isVeg: menu[7].isVeg, emoji: menu[7].emoji }
+        ],
+        notes: 'Extra toum garlic paste & jalapeños please.',
+        subtotal: menu[1].price + (menu[7].price * 2),
+        tax: Math.round((menu[1].price + (menu[7].price * 2)) * 0.05),
+        total: Math.round((menu[1].price + (menu[7].price * 2)) * 1.05)
+      });
+
+      const o2 = GunturDB.createOrder({
+        tableId: 'T07',
+        guestName: 'Anwar Pasha',
+        items: [
+          { id: menu[0].id, name: menu[0].name, price: menu[0].price, qty: 2, isVeg: menu[0].isVeg, emoji: menu[0].emoji },
+          { id: menu[12].id, name: menu[12].name, price: menu[12].price, qty: 1, isVeg: menu[12].isVeg, emoji: menu[12].emoji }
+        ],
+        notes: 'Kunafa hot and fresh after Mandi.',
+        subtotal: 980,
+        tax: 49,
+        total: 1029
+      });
+      GunturDB.updateOrderStatus(o2.id, 'ACCEPTED');
+
+      const o3 = GunturDB.createOrder({
+        tableId: 'T12',
+        guestName: 'Naveen Reddy',
+        items: [
+          { id: menu[2].id, name: menu[2].name, price: menu[2].price, qty: 1, isVeg: menu[2].isVeg, emoji: menu[2].emoji }
+        ],
+        subtotal: 420,
+        tax: 21,
+        total: 441
+      });
+      GunturDB.updateOrderStatus(o3.id, 'ACCEPTED');
+      GunturDB.updateOrderStatus(o3.id, 'PREPARING');
+
+      GunturDB.createServiceRequest('T07', 'Extra Mayonnaise');
+
+      GunturUtils.toast('Sample Mandi orders & mayonnaise request injected!', 'success');
+      renderAll();
+    }
+
+    function renderAll() {
+      updateStats();
+      if (currentTab === 'analytics') renderAnalytics();
+      if (currentTab === 'menu') renderMenuTable();
+      if (currentTab === 'qr') renderQRCodes();
+      if (currentTab === 'settings') loadSettings();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      GunturDB.subscribe(() => {
+        renderAll();
+      });
+    });
+  </script>
+</body>
+</html>

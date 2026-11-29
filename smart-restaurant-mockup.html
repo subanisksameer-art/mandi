@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Smart Restaurant – Mockup</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@heroicons/react/24/outline" defer></script>
+<style>
+  .stepper li {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .stepper li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background-color: #d4af37; /* gold */
+    color: white;
+    text-align: center;
+    line-height: 1rem;
+    font-size: 0.75rem;
+  }
+  .stepper li.completed::before { content: '✔'; background-color: #34d399; }
+  .stepper li.current::before { content: '⚙'; background-color: #fbbf24; }
+</style>
+</head>
+<body class="bg-gray-100 p-4">
+  <!-- Header -->
+  <header class="bg-white shadow rounded-lg p-4 mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-800">The Guntur Gongura</h1>
+    <nav class="flex space-x-4">
+      <a href="#" class="text-gray-600 hover:text-gray-800">Home</a>
+      <a href="#menu" class="text-gray-600 hover:text-gray-800">Menu</a>
+      <a href="#cart" class="text-gray-600 hover:text-gray-800">Cart</a>
+      <a href="#games" class="text-gray-600 hover:text-gray-800">Games</a>
+    </nav>
+  </header>
+
+  <!-- Customer Welcome -->
+  <section class="bg-white rounded-lg shadow p-6 mb-6 text-center">
+    <h2 class="text-xl font-semibold mb-2">WELCOME TO THE GUNTUR GONGURA</h2>
+    <p class="text-gray-600 mb-4">TABLE 07</p>
+    <p class="mb-4">Enjoy your dining experience.</p>
+    <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <button class="bg-green-600 text-white py-2 rounded">🍽️ View Menu</button>
+      <button class="bg-blue-600 text-white py-2 rounded">🛒 My Order</button>
+      <button class="bg-indigo-600 text-white py-2 rounded">📋 Order Status</button>
+      <button class="bg-purple-600 text-white py-2 rounded">📶 Wi‑Fi</button>
+      <button class="bg-yellow-600 text-white py-2 rounded col-span-2">🎮 Games</button>
+      <button class="bg-red-600 text-white py-2 rounded">🔔 Call Staff</button>
+    </div>
+  </section>
+
+  <!-- Menu Section -->
+  <section id="menu" class="mb-8">
+    <h3 class="text-2xl font-bold mb-4">Menu</h3>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <!-- Sample Item -->
+      <div class="bg-white rounded-lg shadow p-4 flex flex-col">
+        <img src="https://picsum.photos/seed/biryani/400/200" alt="Chicken Biryani" class="rounded mb-2" />
+        <h4 class="font-semibold text-lg">Chicken Biryani</h4>
+        <p class="text-gray-500 text-sm mb-1">Hyderabadi‑style chicken biryani</p>
+        <p class="text-gray-800 font-medium mb-2">₹220</p>
+        <div class="flex items-center mb-2">
+          <button class="px-2 py-1 bg-gray-200 rounded-l">-</button>
+          <span class="px-4 py-1 border-t border-b">1</span>
+          <button class="px-2 py-1 bg-gray-200 rounded-r">+</button>
+        </div>
+        <button class="mt-auto bg-green-600 text-white py-1 rounded">Add to Cart</button>
+      </div>
+      <!-- Duplicate for illustration -->
+      <div class="bg-white rounded-lg shadow p-4 flex flex-col">
+        <img src="https://picsum.photos/seed/paneer/400/200" alt="Paneer Butter Masala" class="rounded mb-2" />
+        <h4 class="font-semibold text-lg">Paneer Butter Masala</h4>
+        <p class="text-gray-500 text-sm mb-1">Creamy tomato curry with paneer</p>
+        <p class="text-gray-800 font-medium mb-2">₹180</p>
+        <div class="flex items-center mb-2">
+          <button class="px-2 py-1 bg-gray-200 rounded-l">-</button>
+          <span class="px-4 py-1 border-t border-b">1</span>
+          <button class="px-2 py-1 bg-gray-200 rounded-r">+</button>
+        </div>
+        <button class="mt-auto bg-green-600 text-white py-1 rounded">Add to Cart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cart Section -->
+  <section id="cart" class="mb-8">
+    <h3 class="text-2xl font-bold mb-4">My Cart</h3>
+    <div class="bg-white rounded-lg shadow p-4">
+      <ul class="divide-y mb-4">
+        <li class="py-2 flex justify-between items-center">
+          <span>Chicken Biryani × 2</span>
+          <span class="font-medium">₹440</span>
+        </li>
+        <li class="py-2 flex justify-between items-center">
+          <span>Paneer Butter Masala × 1</span>
+          <span class="font-medium">₹180</span>
+        </li>
+        <li class="py-2 flex justify-between items-center">
+          <span>Coke × 2</span>
+          <span class="font-medium">₹100</span>
+        </li>
+      </ul>
+      <div class="border-t pt-4">
+        <p class="flex justify-between"><span>Subtotal</span><span>₹720</span></p>
+        <p class="flex justify-between"><span>Taxes (5%)</span><span>₹36</span></p>
+        <p class="flex justify-between font-bold"><span>Total</span><span>₹756</span></p>
+        <button class="w-full mt-4 bg-blue-600 text-white py-2 rounded">PLACE ORDER</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Status Stepper -->
+  <section id="status" class="mb-8">
+    <h3 class="text-2xl font-bold mb-4">Order Status</h3>
+    <ul class="stepper list-none space-y-2">
+      <li class="completed">Order Placed</li>
+      <li class="completed">Order Accepted</li>
+      <li class="completed">Sent to Kitchen</li>
+      <li class="current">Preparing</li>
+      <li>Ready</li>
+      <li>Served</li>
+    </ul>
+  </section>
+
+  <!-- Games Section -->
+  <section id="games" class="mb-8">
+    <h3 class="text-2xl font-bold mb-4">Games (Table 07)</h3>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="bg-white rounded-lg shadow p-4 text-center">
+        <h4 class="font-semibold mb-2">Tic‑Tac‑Toe</h4>
+        <button class="bg-indigo-600 text-white py-1 px-3 rounded">Play</button>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4 text-center">
+        <h4 class="font-semibold mb-2">Connect Four</h4>
+        <button class="bg-indigo-600 text-white py-1 px-3 rounded">Play</button>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4 text-center">
+        <h4 class="font-semibold mb-2">Quiz</h4>
+        <button class="bg-indigo-600 text-white py-1 px-3 rounded">Play</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-500 text-sm mt-8">
+    © 2026 The Guntur Gongura – Smart Restaurant Management Demo
+  </footer>
+</body>
+</html>

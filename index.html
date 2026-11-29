@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nawaabs The Arabian Restaurant · Smart QR Dining Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: '#D4AF37',
+            goldDark: '#B8972E',
+            amberArabian: '#F59E0B',
+            charcoal: '#140F0A',
+            deepSurface: '#0B0805',
+            surfaceCard: '#1A130C',
+            surfaceBorder: 'rgba(212, 175, 55, 0.2)'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" />
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #0B0805;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .glass-card {
+      background: rgba(26, 19, 12, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      transition: all 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      transform: translateY(-2px);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #F59E0B, #D4AF37);
+      color: #0B0805;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.45);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-8">
+
+  <!-- Top Brand Header -->
+  <header class="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-amber-500/20">
+    <div class="flex items-center gap-3.5">
+      <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border-2 border-amber-500/50 flex items-center justify-center text-3xl shadow-xl">
+        🕌
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-serif font-bold text-2xl md:text-3xl text-gold tracking-wide">NAWAABS</h1>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/40">THE ARABIAN RESTAURANT</span>
+        </div>
+        <p class="text-xs text-amber-200/70 font-serif italic mt-0.5">నవాబ్స్ The అరేబియన్ రెస్టారెంట్ · Arundelpet, Guntur</p>
+      </div>
+    </div>
+
+    <!-- Rating & Real-time Indicator -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surfaceCard border border-amber-500/30 text-xs">
+        <span class="text-amber-400 font-black">★ 4.2</span>
+        <span class="text-gray-400">(1,627+ Reviews)</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>Real-Time Matrix Online</span>
+      </div>
+      <button onclick="seedNawaabsOrders()" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition">
+        ⚡ Seed Sample Mandi Orders
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero & Role Selection Matrix -->
+  <main class="max-w-6xl mx-auto w-full my-auto py-8 space-y-10">
+    <div class="text-center space-y-3 max-w-2xl mx-auto">
+      <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold tracking-wider uppercase inline-block">
+        Mandi Dining QR Architecture
+      </span>
+      <h2 class="font-serif text-3xl md:text-5xl font-black text-white leading-tight">
+        Authentic Arabian Mandi Experience with Smart QR Dining
+      </h2>
+      <p class="text-sm text-gray-300 leading-relaxed">
+        Specially configured for <b>Nawaabs The Arabian Restaurant</b>. Diners scan table tent cards to browse Juicy Mandi, Al Faham & Shawarma, place orders directly to reception, request mayonnaise/soup refills, access Wi-Fi and play table games.
+      </p>
+    </div>
+
+    <!-- 4 Interfaces Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+      <!-- 1. CUSTOMER PORTAL -->
+      <a href="customer.html?table=T07" class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 block group">
+        <div class="space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-3xl group-hover:scale-110 transition duration-300">
+            📱
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif font-bold text-xl text-white group-hover:text-gold transition">Customer View</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">Table T07</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-2 leading-relaxed">
+              Mobile-first Mandi ordering, custom spice level, Broasted chicken, Shawarma cart, Soup refill service bell, guest Wi-Fi & games.
+            </p>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/5 flex items-center justify-between text-xs font-bold text-amber-400">
+          <span>Open Table 07 Mandi Menu</span>
+          <span class="group-hover:translate-x-1 transition">→</span>
+        </div>
+      </a>
+
+      <!-- 2. RECEPTION PORTAL -->
+      <a href="reception.html" class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 block group">
+        <div class="space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/40 flex items-center justify-center text-3xl group-hover:scale-110 transition duration-300">
+            🧾
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif font-bold text-xl text-white group-hover:text-gold transition">Reception POS</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">Order Gateway</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-2 leading-relaxed">
+              Accept guest orders before kitchen forwarding, verify Mandi platters, assign staff to extra mayo/soup calls, and monitor 20 table statuses.
+            </p>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/5 flex items-center justify-between text-xs font-bold text-indigo-300">
+          <span>Open Reception Terminal</span>
+          <span class="group-hover:translate-x-1 transition">→</span>
+        </div>
+      </a>
+
+      <!-- 3. CHEF KDS PORTAL -->
+      <a href="chef.html" class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 block group">
+        <div class="space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-3xl group-hover:scale-110 transition duration-300">
+            👨‍🍳
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif font-bold text-xl text-white group-hover:text-gold transition">Kitchen Display (KDS)</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Chef Station</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-2 leading-relaxed">
+              Kitchen tablet interface showing Mandi portions, ticking MM:SS timers, urgency indicators (🟢/🟠/🔴) & 1-tap "Mark Ready" pass.
+            </p>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/5 flex items-center justify-between text-xs font-bold text-emerald-400">
+          <span>Open Mandi Kitchen Screen</span>
+          <span class="group-hover:translate-x-1 transition">→</span>
+        </div>
+      </a>
+
+      <!-- 4. ADMIN & OWNER PORTAL -->
+      <a href="admin.html" class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 block group">
+        <div class="space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-3xl group-hover:scale-110 transition duration-300">
+            👑
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif font-bold text-xl text-white group-hover:text-gold transition">Owner Command Center</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-gold/20 text-gold font-bold border border-gold/30">Analytics & QR</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-2 leading-relaxed">
+              Total revenue, best-selling Mandi rankings, stock availability toggles, guest Wi-Fi config and printable QR cards for Tables T01–T20.
+            </p>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/5 flex items-center justify-between text-xs font-bold text-gold">
+          <span>Open Owner Center</span>
+          <span class="group-hover:translate-x-1 transition">→</span>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Location & Google Maps Summary Banner -->
+    <div class="glass-card rounded-3xl p-6 border border-amber-500/30 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="space-y-1.5 text-center md:text-left">
+        <div class="flex items-center justify-center md:justify-start gap-2">
+          <span class="text-lg">📍</span>
+          <h4 class="font-serif font-bold text-base text-gold">Nawaabs The Arabian Restaurant · Guntur</h4>
+        </div>
+        <p class="text-xs text-gray-300">
+          D No:6-4, 105 4, 4rd Line, near Park, Arundelpet, Guntur, AP 522002 · Contact: <span class="font-mono text-amber-300">078427 28447</span>
+        </p>
+        <p class="text-[11px] text-amber-200/60">
+          Famous for Chicken Faham Mandi, Mutton Juicy Mandi, Fry Mandi, Broasted Chicken & Kunafa.
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="window.open('customer.html?table=T07', '_blank'); window.open('reception.html', '_blank');" class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold shadow-lg">
+          Launch Customer &amp; Reception Side-by-Side
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto w-full pt-6 border-t border-white/5 text-center text-xs text-gray-500">
+    <p>© 2026 Nawaabs The Arabian Restaurant · నవాబ్స్ The అరేబియన్ రెస్టారెంట్ · All Rights Reserved</p>
+    <p class="mt-1 text-[11px] text-gray-600">Smart QR Restaurant Automation System</p>
+  </footer>
+
+  <!-- Shared DB Script -->
+  <script src="shared.js"></script>
+
+  <script>
+    function seedNawaabsOrders() {
+      const menu = GunturDB.state.menu;
+      // Seed sample Mandi order
+      GunturDB.createOrder({
+        tableId: 'T07',
+        guestName: 'Syed Rahman & Family',
+        items: [
+          { id: menu[0].id, name: menu[0].name, price: menu[0].price, qty: 1, isVeg: menu[0].isVeg, emoji: menu[0].emoji },
+          { id: menu[5].id, name: menu[5].name, price: menu[5].price, qty: 1, isVeg: menu[5].isVeg, emoji: menu[5].emoji },
+          { id: menu[12].id, name: menu[12].name, price: menu[12].price, qty: 1, isVeg: menu[12].isVeg, emoji: menu[12].emoji }
+        ],
+        notes: 'Extra spicy garlic toum mayonnaise and soup with Mandi please!',
+        subtotal: menu[0].price + menu[5].price + menu[12].price,
+        tax: Math.round((menu[0].price + menu[5].price + menu[12].price) * 0.05),
+        total: Math.round((menu[0].price + menu[5].price + menu[12].price) * 1.05)
+      });
+
+      // Sample service call
+      GunturDB.createServiceRequest('T07', 'Mandi Soup Refill');
+
+      GunturUtils.toast('Sample Nawaabs Mandi Order & Soup Refill Call injected!', 'success');
+    }
+  </script>
+</body>
+</html>
